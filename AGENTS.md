@@ -22,3 +22,17 @@ Frontend:
 - For backend-specific code conventions, see `docs/frontend-conventions.md`
 - For a detailed breakdown of the backend architecture, see `docs/backend-architecture.md`
 - For a detailed breakdown of the routing engine, see `routing-engine-technical-flow.md`
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are tracked as local markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Uses the default five-label triage vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root, created lazily). See `docs/agents/domain.md`.
