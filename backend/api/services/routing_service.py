@@ -1,3 +1,4 @@
+from datetime import timezone
 from models.route_models import RouteRequest, RouteResponse, FeatureCollection
 from misc.sliding_ttl_cache import SlidingTTLCache
 from misc.types import RouteState, RouteData
@@ -37,7 +38,13 @@ def build_feature_collection(best_path: RouteData, potential_routes: list[RouteD
     return FeatureCollection(features=features)
 
 def get_route_cache_key(request: RouteRequest) -> str:
-    return f"{request.origin}:{request.destination}:{request.departure_dttm}"
+    dep_dttm = request.departure_dttm
+    normalized_dttm = (
+        dep_dttm.replace(tzinfo=timezone.utc)
+        if dep_dttm.tzinfo is None
+        else dep_dttm.astimezone(timezone.utc)
+    )
+    return f"{request.origin}:{request.destination}:{normalized_dttm}"
 
 def compute_route(
         request: RouteRequest,
