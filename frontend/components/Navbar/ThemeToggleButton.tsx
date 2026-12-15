@@ -17,7 +17,7 @@ export function ThemeToggleButton() {
     <button
       type="button"
       onClick={handleToggle}
-      className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:text-slate-200 dark:hover:bg-slate-800"
+      className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-elevated hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
     >
       <span className="hidden dark:inline-flex items-center justify-center">
         <IconSun size={20} stroke={1.75} aria-hidden="true" />

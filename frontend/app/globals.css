@@ -8,16 +8,89 @@
 :root {
   --navbar-height: 4rem;
   color-scheme: dark light;
-}
 
-:root[data-mantine-color-scheme="dark"] {
-  color-scheme: dark;
+  /* 407 Navy & Warm Paper (Light) */
+  --canvas: #f6f4ef;
+  --surface: #ffffff;
+  --surface-elevated: #fbf9f5;
+  --edge: #e4dfd6;
+  --ink: #17191c;
+  --ink-muted: #525866;
+
+  --brand: #1546a0;
+  --brand-hover: #0f357d;
+  --brand-text: #1546a0;
+  --brand-soft: rgba(21, 70, 160, 0.1);
+
+  --accent: #0f766e;
+  --accent-text: #0f766e;
+  --accent-soft: rgba(15, 118, 110, 0.1);
+
+  --radial-top-left: rgba(21, 70, 160, 0.08);
+  --radial-top-right: rgba(15, 118, 110, 0.07);
 }
 
 :root[data-mantine-color-scheme="light"] {
   color-scheme: light;
 }
 
+:root[data-mantine-color-scheme="dark"] {
+  color-scheme: dark;
+
+  /* Midnight Slate & Brightened 407 Blue / Ontario Teal (Dark) */
+  --canvas: #0b101b;
+  --surface: #131a29;
+  --surface-elevated: #1b2436;
+  --edge: #242e42;
+  --ink: #f1f5f9;
+  --ink-muted: #9aa5b8;
+
+  --brand: #2563eb;
+  --brand-hover: #3b82f6;
+  --brand-text: #7aa7ff;
+  --brand-soft: rgba(59, 130, 246, 0.16);
+
+  --accent: #14b8a6;
+  --accent-text: #2dd4bf;
+  --accent-soft: rgba(20, 184, 166, 0.16);
+
+  --radial-top-left: rgba(37, 99, 235, 0.14);
+  --radial-top-right: rgba(20, 184, 166, 0.1);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-text: var(--brand-text);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+}
+
 body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+.bg-app-backdrop {
+  background-color: var(--canvas);
+  background-image:
+    radial-gradient(ellipse 65% 45% at 20% 0%, var(--radial-top-left), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 85% 0%, var(--radial-top-right), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+
+.bg-app-backdrop {
+  background-color: var(--canvas);
+  background-image:
+    radial-gradient(ellipse 65% 45% at 20% 0%, var(--radial-top-left), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 85% 0%, var(--radial-top-right), transparent 70%);
+  background-repeat: no-repeat;
 }

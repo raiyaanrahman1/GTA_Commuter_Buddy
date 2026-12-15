@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from "@mantine/core";
 import { Navbar } from "@/components/Navbar/Navbar";
+import { appTheme } from "./theme";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -35,8 +36,8 @@ export default function RootLayout({
         <meta name="color-scheme" content="dark light" />
         <ColorSchemeScript defaultColorScheme="dark" />
       </head>
-      <body className="min-h-dvh flex flex-col bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-        <MantineProvider defaultColorScheme="dark">
+      <body className="min-h-dvh flex flex-col bg-app-backdrop text-ink">
+        <MantineProvider theme={appTheme} defaultColorScheme="dark">
           <Navbar />
           <div className="flex-1 flex flex-col">
             {children}
