@@ -36,10 +36,10 @@ export default function RootLayout({
       <head>
         <ColorSchemeScript defaultColorScheme="dark" />
       </head>
-      <body className="h-screen min-h-dvh flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <body className="min-h-dvh flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
         <MantineProvider defaultColorScheme="dark">
           <Navbar />
-          <div className="flex-1 flex flex-col h-full">
+          <div className="flex-1 flex flex-col">
             {children}
           </div>
         </MantineProvider>

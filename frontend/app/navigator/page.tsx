@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function NavigatorPage() {
   return (
-    <main className="w-full h-full">
+    <main className="w-full h-[calc(100dvh_-_var(--navbar-height))]">
       <MapDisplay />
     </main>
   );
