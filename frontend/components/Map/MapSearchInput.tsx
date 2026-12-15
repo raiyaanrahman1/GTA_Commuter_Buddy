@@ -196,14 +196,14 @@ export default function MapSearchInput({
   // Prepend the "Use Current Location" option to your suggestions list
   const options = [
     <Combobox.Option value="current_location" key="current_location">
-      <div className="flex items-center gap-2 text-xs py-1 text-blue-600 hover:text-blue-700">
+      <div className="flex items-center gap-2 text-xs py-1 text-brand-text hover:opacity-80">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"
           strokeWidth={2.5}
           stroke="currentColor"
-          className="w-3.5 h-3.5 text-blue-500 shrink-0"
+          className="w-3.5 h-3.5 text-brand-text shrink-0"
         >
           <path
             strokeLinecap="round"
@@ -222,8 +222,8 @@ export default function MapSearchInput({
     ...suggestions.map((item) => (
       <Combobox.Option value={item.mapbox_id} key={item.mapbox_id}>
         <div className="flex flex-col text-xs leading-tight py-0.5">
-          <span className="font-semibold text-gray-800">{item.name}</span>
-          <span className="text-gray-400 text-[10px] mt-0.5">{item.full_address}</span>
+          <span className="font-semibold text-ink">{item.name}</span>
+          <span className="text-ink-muted text-[10px] mt-0.5">{item.full_address}</span>
         </div>
       </Combobox.Option>
     ))
@@ -266,7 +266,7 @@ export default function MapSearchInput({
               viewBox="0 0 24 24"
               strokeWidth={2.2}
               stroke="currentColor"
-              className="w-4 h-4 text-gray-400"
+              className="w-4 h-4 text-ink-muted"
             >
               <path
                 strokeLinecap="round"
@@ -279,7 +279,7 @@ export default function MapSearchInput({
           rightSectionWidth={value ? 58 : 35}
           rightSection={
             <div className="flex items-center justify-end gap-1.5 pr-2 w-full">
-              {loading && <Loader size="xs" color="blue" />}
+              {loading && <Loader size="xs" color="highwayBlue" />}
               {value && (
                 <CloseButton
                   size="sm"
@@ -295,7 +295,7 @@ export default function MapSearchInput({
         />
       </Combobox.Target>
 
-      <Combobox.Dropdown className="shadow-lg rounded-md max-h-[220px] overflow-y-auto z-30">
+      <Combobox.Dropdown className="bg-surface border-edge text-ink shadow-lg rounded-md max-h-[220px] overflow-y-auto z-30">
         <Combobox.Options>{options}</Combobox.Options>
       </Combobox.Dropdown>
     </Combobox>

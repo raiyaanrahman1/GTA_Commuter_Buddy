@@ -1,7 +1,13 @@
 import { useMemo } from 'react';
 import type { LayerProps } from 'react-map-gl/mapbox';
 
-export const useRouteLayerStyles = (selectedRouteIndex: number | null): LayerProps => {
+export const useRouteLayerStyles = (
+  selectedRouteIndex: number | null,
+  isDark: boolean = true
+): LayerProps => {
+  const selectedColor = isDark ? '#3b82f6' : '#1546a0';
+  const unselectedColor = isDark ? '#64748b' : '#94a3b8';
+
   return useMemo<LayerProps>(() => ({
     id: 'route-line',
     type: 'line',
@@ -19,8 +25,8 @@ export const useRouteLayerStyles = (selectedRouteIndex: number | null): LayerPro
       'line-color': [
         'case',
         ['==', ['get', 'route_index'], selectedRouteIndex],
-        '#2563eb', // Selected: Vibrant Blue
-        '#94a3b8'  // Unselected: Muted Slate Gray
+        selectedColor,
+        unselectedColor
       ],
       'line-width': [
         'case',
@@ -35,5 +41,5 @@ export const useRouteLayerStyles = (selectedRouteIndex: number | null): LayerPro
         0.8
       ]
     }
-  }), [selectedRouteIndex]);
+  }), [selectedRouteIndex, selectedColor, unselectedColor]);
 };

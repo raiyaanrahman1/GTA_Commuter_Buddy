@@ -60,24 +60,24 @@ export const RouteLabels: React.FC<RouteLabelsProps> = ({
                 e.stopPropagation(); // Stop click from propagating into map layer click
                 setSelectedRouteIndex(pos.featureIndex);
               }}
-              className={`flex items-center gap-1 px-2 py-0.5 rounded-full shadow-md border text-[10px] font-bold select-none cursor-pointer transition-all duration-200 
+              className={`flex items-center gap-1 px-2.5 py-0.5 rounded-full shadow-md border text-[10px] font-bold select-none cursor-pointer transition-all duration-200 
                 ${
                   isSelected
-                    ? 'bg-blue-50 border-blue-500 text-blue-700 scale-105 z-10'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-gray-400'
+                    ? 'bg-surface border-brand text-brand-text ring-2 ring-brand/30 scale-105 z-10'
+                    : 'bg-surface text-ink border-edge hover:border-ink-muted'
                 } ${styles.animatedMarker}`}
             >
-              <span className={isSelected ? 'text-blue-700 font-extrabold' : ''}>
+              <span className={isSelected ? 'text-brand-text font-extrabold' : 'text-ink'}>
                 {durationStr}
               </span>
               {tollCost !== undefined && tollCost > 0 ? (
                 <>
-                  <span className={isSelected ? 'text-blue-300' : 'text-gray-400'}>
+                  <span className={isSelected ? 'text-brand-text/60' : 'text-ink-muted'}>
                     •
                   </span>
                   <span
                     className={
-                      isBest ? 'text-green-600 font-extrabold' : 'text-amber-500'
+                      isBest ? 'text-accent-text font-extrabold' : 'text-amber-600 dark:text-amber-400'
                     }
                   >
                     ${(tollCost / 100).toFixed(2)}
@@ -85,10 +85,10 @@ export const RouteLabels: React.FC<RouteLabelsProps> = ({
                 </>
               ) : (
                 <>
-                  <span className={isSelected ? 'text-blue-300' : 'text-gray-400'}>
+                  <span className={isSelected ? 'text-brand-text/60' : 'text-ink-muted'}>
                     •
                   </span>
-                  <span className={isSelected ? 'text-blue-500' : 'text-gray-500'}>
+                  <span className={isSelected ? 'text-brand-text' : 'text-ink-muted'}>
                     No Tolls
                   </span>
                 </>

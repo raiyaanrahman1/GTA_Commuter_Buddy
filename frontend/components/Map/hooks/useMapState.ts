@@ -19,7 +19,10 @@ import {
 } from '../utils/demoConfig';
 import type { RouteState, RouteActions } from '../types';
 
-export const useMapState = (mapRef: React.RefObject<MapRef | null>) => {
+export const useMapState = (
+  mapRef: React.RefObject<MapRef | null>,
+  isDark: boolean = true
+) => {
   // 1. Core Map States (Single Source of Truth)
   const [mapInstance, setMapInstance] = useState<mapboxgl.Map | undefined>(undefined);
   const [origin, setOrigin] = useState<[number, number] | null>(
@@ -104,7 +107,7 @@ export const useMapState = (mapRef: React.RefObject<MapRef | null>) => {
   const animatedRouteData = useRouteAnimation(routeData);
 
   // 8. Delegate route selection line styling definitions
-  const routeLayerStyles = useRouteLayerStyles(selectedRouteIndex);
+  const routeLayerStyles = useRouteLayerStyles(selectedRouteIndex, isDark);
 
   // 9. Delegate Map Event Handlers
   const { onMapLoad: baseOnMapLoad, onMapClick } = useMapEventHandlers({

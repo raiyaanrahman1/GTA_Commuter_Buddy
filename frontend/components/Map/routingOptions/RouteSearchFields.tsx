@@ -10,7 +10,7 @@ import {
 
 const MapSearchInput = dynamic(() => import('../MapSearchInput'), {
   ssr: false,
-  loading: () => <div className="h-10 w-full bg-white border rounded animate-pulse" />
+  loading: () => <div className="h-9 w-full bg-surface-elevated border border-edge rounded-md animate-pulse" />
 });
 
 interface RouteSearchFieldsProps {

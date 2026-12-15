@@ -20,8 +20,8 @@ export const RouteSelectorList = ({
   }
 
   return (
-    <div className="flex flex-col gap-1.5 mt-2 pt-2 border-t border-gray-200">
-      <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+    <div className="flex flex-col gap-1.5 mt-2 pt-2 border-t border-edge">
+      <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
         Available Routes
       </span>
       {routeData.features.map((feature, idx) => {
@@ -47,29 +47,29 @@ export const RouteSelectorList = ({
           <div
             key={idx}
             onClick={() => setSelectedRouteIndex(idx)}
-            className={`flex justify-between items-center p-2 rounded border text-xs cursor-pointer transition-all duration-150 
+            className={`flex justify-between items-center p-2 rounded-lg border text-xs cursor-pointer transition-all duration-150 
               ${
                 isSelected
-                  ? 'bg-blue-50/80 border-blue-300 shadow-sm'
-                  : 'bg-gray-50 border-gray-100 hover:bg-gray-100/50'
+                  ? 'bg-brand-soft border-brand shadow-sm'
+                  : 'bg-surface-elevated border-edge hover:border-brand/50'
               }`}
           >
             <div className="flex flex-col">
-              <span className={`font-bold ${isSelected ? 'text-blue-700' : 'text-gray-700'}`}>
+              <span className={`font-bold ${isSelected ? 'text-brand-text' : 'text-ink'}`}>
                 {routeLabel}
               </span>
               {distanceKm && (
-                <span className="text-gray-400 text-[10px]">{distanceKm} km</span>
+                <span className="text-ink-muted text-[10px]">{distanceKm} km</span>
               )}
             </div>
             <div className="text-right flex flex-col">
-              <span className="font-bold text-gray-800">
+              <span className="font-bold text-ink">
                 {formatDuration(properties.duration || 0)}
               </span>
               <span className={`text-[10px] font-bold ${
                 tollCost && tollCost > 0 
-                  ? (isBest ? 'text-green-600' : 'text-amber-500') 
-                  : 'text-gray-400'
+                  ? (isBest ? 'text-accent-text' : 'text-amber-600 dark:text-amber-400') 
+                  : 'text-ink-muted'
               }`}>
                 {tollCost && tollCost > 0 ? `$${(tollCost / 100).toFixed(2)}` : 'No Tolls'}
               </span>

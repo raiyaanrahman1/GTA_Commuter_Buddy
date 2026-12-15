@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+import { IconAdjustmentsHorizontal, IconChevronDown, IconChevronUp } from '@tabler/icons-react';
 import type { RouteState, RouteActions } from './types';
 import type mapboxgl from 'mapbox-gl';
 
@@ -21,6 +23,8 @@ const RoutingOptionsCard = ({
   routeState,
   routeActions
 }: RoutingOptionsProps) => {
+  const [isMobileExpanded, setIsMobileExpanded] = useState(false);
+
   const {
     originInputProximity,
     destinationInputProximity,
@@ -45,43 +49,80 @@ const RoutingOptionsCard = ({
   } = routeActions;
 
   return (
-    <div className="absolute top-5 left-5 z-20 w-[350px] flex flex-col gap-2 p-3 bg-white/80 backdrop-blur rounded-lg shadow-lg">
-      <h2 className="text-sm font-bold text-gray-700">Get Directions</h2>
-      
-      {/* Search Input Fields */}
-      <RouteSearchFields
-        accessToken={MAPBOX_TOKEN}
-        mapInstance={mapInstance}
-        originProximity={originInputProximity}
-        destinationProximity={destinationInputProximity}
-        onOriginResult={handleOriginResult}
-        onDestinationResult={handleDestinationResult}
-      />
+    <div
+      className={`absolute top-3 left-3 z-20 flex flex-col gap-2 bg-surface/90 backdrop-blur-md border border-edge rounded-xl shadow-lg text-ink transition-all sm:top-5 sm:left-5 sm:right-auto sm:w-[350px] sm:p-3 sm:max-h-[calc(100dvh-var(--navbar-height)-2.5rem)] sm:overflow-y-auto ${
+        isMobileExpanded
+          ? 'right-3 p-3 max-h-[calc(100dvh-var(--navbar-height)-1.5rem)] overflow-y-auto'
+          : 'w-fit max-w-[calc(100%-1.5rem)] p-1.5'
+      }`}
+    >
+      {/* Mobile collapsible header */}
+      <button
+        type="button"
+        onClick={() => setIsMobileExpanded((prev) => !prev)}
+        aria-expanded={isMobileExpanded}
+        aria-controls="routing-options-panel"
+        className="flex sm:hidden w-full items-center justify-between gap-2.5 rounded-lg px-2 py-1 text-left text-sm font-bold text-ink transition-colors hover:bg-surface-elevated cursor-pointer"
+      >
+        <span className="inline-flex items-center gap-2">
+          <IconAdjustmentsHorizontal size={16} stroke={2} className="text-brand-text shrink-0" aria-hidden="true" />
+          <span>Get Directions</span>
+          {!isMobileExpanded && (
+            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-text">
+              ${budget} max
+            </span>
+          )}
+        </span>
+        {isMobileExpanded ? (
+          <IconChevronUp size={16} stroke={2} className="text-ink-muted shrink-0" aria-hidden="true" />
+        ) : (
+          <IconChevronDown size={16} stroke={2} className="text-ink-muted shrink-0" aria-hidden="true" />
+        )}
+      </button>
 
-      {/* Departure Time Config */}
-      <DepartureTimeSelector
-        depTimeOption={depTimeOption}
-        departureDttm={departureDttm}
-        setDepTimeOption={setDepTimeOption}
-        handleDepartureChange={handleDepartureChange}
-      />
+      {/* Desktop static header */}
+      <h2 className="hidden sm:block text-sm font-bold text-ink">Get Directions</h2>
 
-      {/* Budget Sliders & Controls */}
-      <BudgetControls
-        budget={budget}
-        maxTollCost={maxTollCost}
-        routeMetadata={routeMetadata}
-        fetchError={fetchError}
-        clearFetchQueue={clearFetchQueue}
-        handleBudgetChange={handleBudgetChange}
-      />
+      {/* Collapsible controls body (always visible on desktop) */}
+      <div
+        id="routing-options-panel"
+        className={`${isMobileExpanded ? 'flex' : 'hidden sm:flex'} flex-col gap-2`}
+      >
+        {/* Search Input Fields */}
+        <RouteSearchFields
+          accessToken={MAPBOX_TOKEN}
+          mapInstance={mapInstance}
+          originProximity={originInputProximity}
+          destinationProximity={destinationInputProximity}
+          onOriginResult={handleOriginResult}
+          onDestinationResult={handleDestinationResult}
+        />
 
-      {/* Available Alternatives List */}
-      <RouteSelectorList
-        routeData={routeData}
-        selectedRouteIndex={selectedRouteIndex}
-        setSelectedRouteIndex={setSelectedRouteIndex}
-      />
+        {/* Departure Time Config */}
+        <DepartureTimeSelector
+          depTimeOption={depTimeOption}
+          departureDttm={departureDttm}
+          setDepTimeOption={setDepTimeOption}
+          handleDepartureChange={handleDepartureChange}
+        />
+
+        {/* Budget Sliders & Controls */}
+        <BudgetControls
+          budget={budget}
+          maxTollCost={maxTollCost}
+          routeMetadata={routeMetadata}
+          fetchError={fetchError}
+          clearFetchQueue={clearFetchQueue}
+          handleBudgetChange={handleBudgetChange}
+        />
+
+        {/* Available Alternatives List */}
+        <RouteSelectorList
+          routeData={routeData}
+          selectedRouteIndex={selectedRouteIndex}
+          setSelectedRouteIndex={setSelectedRouteIndex}
+        />
+      </div>
     </div>
   );
 };

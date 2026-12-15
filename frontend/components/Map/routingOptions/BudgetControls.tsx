@@ -53,8 +53,8 @@ export const BudgetControls = ({
 
         {/* Budget Controls Heading and Indicator */}
         <div className="flex justify-between items-center">
-          <label className="text-xs font-semibold text-gray-500">Max Budget</label>
-          <span className="text-xs font-bold text-blue-600">${tempBudget}</span>
+          <label className="text-xs font-semibold text-ink-muted">Max Budget</label>
+          <span className="text-xs font-bold text-brand-text">${tempBudget}</span>
         </div>
 
         {/* Budget Inputs */}
@@ -69,7 +69,7 @@ export const BudgetControls = ({
               value={tempBudget}
               onChange={setTempBudget}
               disabled={routeMetadata === 'NonTollRoute'}
-              color="blue"
+              color="highwayBlue"
               label={(val) => `$${val}`}
               marks={marks}
 
@@ -150,11 +150,11 @@ export const BudgetControls = ({
 
         {/* Budget & Fetch Errors */}
         {fetchError ? (
-          <p className="text-xs font-medium text-red-700 mt-5">
+          <p className="text-xs font-medium text-red-600 dark:text-red-400 mt-5">
             {fetchError}
           </p>
         ) : routeMetadata === 'NonTollRoute' ? (
-          <p className="text-xs font-medium text-red-700 mt-5">
+          <p className="text-xs font-medium text-red-600 dark:text-red-400 mt-5">
             This route does not use the 407 ETR, budget not available
           </p>
         ) : (
