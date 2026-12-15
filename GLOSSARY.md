@@ -16,6 +16,9 @@ _Avoid_: Route, backend route
 A preset, permanently cached **Geo Route** (fixed origin, destination, and **Commute Budget**, with departure time set to the upcoming Tuesday at 8:00 AM Toronto time) used to demonstrate the application immediately without cold-start computation.
 _Avoid_: Pinned route, default route, seed route
 
+**Demo Mode**:
+A toggleable frontend startup state that pre-populates the UI with the **Demo Route** inputs and loads it once the map is ready, leaving all controls interactive afterward.
+
 **Commute Budget**:
 The maximum monetary toll amount a user is willing to spend on a trip, expressed in cents on the backend and dollars in the UI.
 _Avoid_: Budget (when ambiguous with **Budget-Eligible Route**)

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
 import type { MapRef } from 'react-map-gl/mapbox';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type mapboxgl from 'mapbox-gl';
@@ -10,21 +10,32 @@ import { useRouteAnimation } from './useRouteAnimation';
 import { useDepartureRefresh } from './useDepartureRefresh';
 import { useRouteLayerStyles } from './useRouteLayerStyles';
 import { useMapEventHandlers } from './useMapEventHandlers';
-import { getSafeLabelPositions } from '../utils/routeUtils';
-import { getCurrentDttm } from '../utils/routeUtils';
+import { getSafeLabelPositions, getCurrentDttm, getNextDemoDeparture } from '../utils/routeUtils';
+import {
+  DEMO_MODE,
+  DEMO_ORIGIN_COORDS,
+  DEMO_DESTINATION_COORDS,
+  DEMO_BUDGET_DOLLARS
+} from '../utils/demoConfig';
 import type { RouteState, RouteActions } from '../types';
 
 export const useMapState = (mapRef: React.RefObject<MapRef | null>) => {
   // 1. Core Map States (Single Source of Truth)
   const [mapInstance, setMapInstance] = useState<mapboxgl.Map | undefined>(undefined);
-  const [origin, setOrigin] = useState<[number, number] | null>(null);
-  const [destination, setDestination] = useState<[number, number] | null>(null);
+  const [origin, setOrigin] = useState<[number, number] | null>(
+    DEMO_MODE ? DEMO_ORIGIN_COORDS : null
+  );
+  const [destination, setDestination] = useState<[number, number] | null>(
+    DEMO_MODE ? DEMO_DESTINATION_COORDS : null
+  );
   const [routeData, setRouteData] = useState<FeatureCollection<Geometry> | null>(null);
   const [routeMetadata, setRouteMetadata] = useState<string | null>(null);
   const [maxTollCost, setMaxTollCost] = useState(200.0);
-  const [budget, setBudget] = useState<number>(0);
-  const [depTimeOption, setDepTimeOption] = useState('Leave Now');
-  const [departureDttm, setDepartureDttm] = useState<string>(() => getCurrentDttm());
+  const [budget, setBudget] = useState<number>(DEMO_MODE ? DEMO_BUDGET_DOLLARS : 0);
+  const [depTimeOption, setDepTimeOption] = useState(DEMO_MODE ? 'Depart At' : 'Leave Now');
+  const [departureDttm, setDepartureDttm] = useState<string>(() =>
+    DEMO_MODE ? getNextDemoDeparture() : getCurrentDttm()
+  );
   const [selectedRouteIndex, setSelectedRouteIndex] = useState<number | null>(null);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
@@ -47,7 +58,7 @@ export const useMapState = (mapRef: React.RefObject<MapRef | null>) => {
     flyToCoords,
     originInputProximity,
     destinationInputProximity
-  } = useMapView(mapRef, origin, destination);
+  } = useMapView(mapRef, origin, destination, DEMO_MODE);
 
   // 4. Delegate directions API Fetching
   const {
@@ -96,11 +107,24 @@ export const useMapState = (mapRef: React.RefObject<MapRef | null>) => {
   const routeLayerStyles = useRouteLayerStyles(selectedRouteIndex);
 
   // 9. Delegate Map Event Handlers
-  const { onMapLoad, onMapClick } = useMapEventHandlers({
+  const { onMapLoad: baseOnMapLoad, onMapClick } = useMapEventHandlers({
     mapRef,
     setMapInstance,
     setSelectedRouteIndex
   });
+
+  // 10. Frame bounds and fetch the Demo Route once the map finishes loading
+  const hasTriggeredDemoRef = useRef(false);
+
+  const onMapLoad = useCallback(() => {
+    baseOnMapLoad();
+    if (!DEMO_MODE || hasTriggeredDemoRef.current) return;
+    hasTriggeredDemoRef.current = true;
+    if (origin && destination) {
+      fitMapBounds(origin, destination);
+      queueFetchDirections(origin, destination, departureDttm, budget, 0);
+    }
+  }, [baseOnMapLoad, origin, destination, departureDttm, budget, fitMapBounds, queueFetchDirections]);
 
   // Project and disperse route label positions
   const labelPositions = useMemo(() => {

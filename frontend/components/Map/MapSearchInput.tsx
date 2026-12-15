@@ -14,6 +14,7 @@ interface MapSearchInputProps {
   mapInstance: mapboxgl.Map | undefined;
   proximity: [number, number];
   placeholder: string;
+  initialValue?: string;
   onResult: (coords: [number, number] | null) => void;
 }
 
@@ -21,9 +22,10 @@ export default function MapSearchInput({
   accessToken,
   proximity,
   placeholder,
+  initialValue = '',
   onResult
 }: MapSearchInputProps) {
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(initialValue);
   const [suggestions, setSuggestions] = useState<SearchBoxSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   
@@ -31,7 +33,7 @@ export default function MapSearchInput({
   const [debouncedQuery] = useDebouncedValue(value, 300);
 
   // A stable flag to control whether suggest requests are allowed
-  const shouldSuggestRef = useRef(true);
+  const shouldSuggestRef = useRef(!initialValue);
 
   // Store both coordinates and certainty radius to calculate circle intersections
   const lastGeolocRef = useRef<CachedLocation | null>(null);
