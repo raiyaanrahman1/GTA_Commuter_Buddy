@@ -1,0 +1,6 @@
+## General Guidance/Code Conventions
+- When working with libraries, always adhere to the version being used (most of my libraries should be decently up to date). For example, you have to import react-map-gl as react-map-gl/mapbox in the new version, instead of just react-map-gl. When in doubt, refer to the version-specific documentation for the library.
+- Write New Code Modularly: For front-end code, apply all architectural rules in `docs/frontend-conventions.md` whenever creating new features, components, or hooks. For back-end code, follow the conventions of the backend framework in use and general industry standards for modular code. 
+- Do Not Refactor Unprompted: Leave existing files untouched unless explicitly asked to refactor them, even if you notice structural issues or code smells.
+- Opportunistic Cleanup Only: If you are already modifying a specific block of existing code for a task, you may clean up minor, localized code smells within that block—provided it is a small, safe change that does not alter runtime behavior.
+- Preserve Comments & Logic: Keep all existing inline/block comments (including print/log statements) unless making significant changes/deletions to the code it references. Do not modify core business logic unprompted. 

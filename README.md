@@ -1,5 +1,5 @@
 # GTA Commuter Buddy
-GTA Commuter Buddy is an open source, web mapping application that allows users in the Greater Toronto Area (GTA) to find a budget-constrained, time-efficient route using toll and non-toll roads.
+GTA Commuter Buddy is an open source, web mapping application that allows users in the Greater Toronto Area (GTA) to find a budget-constrained, time-efficient route using a mix of toll and non-toll roads.
 
 Deployed version coming soon.
 
