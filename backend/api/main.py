@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,6 +13,7 @@ from routes.routes import router
 from misc.sliding_ttl_cache import SlidingTTLCache
 from misc.types import RouteState
 from misc.limiter import limiter, custom_rate_limit_handler
+from services.demo_route_service import DemoRouteCoordinator
 
 class StateDict(TypedDict):
     route_builder: RouteGraphBuilder
@@ -24,17 +26,22 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[StateDict]:
     route_graph_builder = RouteGraphBuilder()
     TTL = 300  # 5 minutes
     route_cache: SlidingTTLCache[str, RouteState] = SlidingTTLCache(maxsize=100, ttl=TTL)
-    
+    demo_coordinator = DemoRouteCoordinator(route_graph_builder, route_cache)
+    demo_task = asyncio.create_task(demo_coordinator.run_forever())
+
     # Note: passing in state variables directly into yield makes them only accessible in requests
     # They become merged into every request, but they are part of the request state, not the app state
-    yield {
-        'route_builder': route_graph_builder,
-        'route_cache': route_cache,
-    }
-    
-    # Shutdown
-    print("Shutting down and cleaning up resources...")
-    route_cache.clear()
+    try:
+        yield {
+            'route_builder': route_graph_builder,
+            'route_cache': route_cache,
+        }
+    finally:
+        # Shutdown
+        print("Shutting down and cleaning up resources...")
+        demo_task.cancel()
+        await asyncio.gather(demo_task, return_exceptions=True)
+        route_cache.clear()
 
 def verify_redis_connection(uri: str) -> None:
     """Verifies Redis is running synchronously before creating the FastAPI instance."""

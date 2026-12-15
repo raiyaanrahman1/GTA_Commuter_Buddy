@@ -5,7 +5,8 @@ import mapboxgl from 'mapbox-gl';
 export const useMapView = (
   mapRef: React.RefObject<MapRef | null>,
   origin: [number, number] | null,
-  destination: [number, number] | null
+  destination: [number, number] | null,
+  skipGeolocation: boolean = false
 ) => {
   const [viewState, setViewState] = useState({
     longitude: -79.38,
@@ -33,8 +34,9 @@ export const useMapView = (
   }, []);
 
   useEffect(() => {
+    if (skipGeolocation) return;
     getUserLocation();
-  }, [getUserLocation]);
+  }, [getUserLocation, skipGeolocation]);
 
   const fitMapBounds = useCallback((start: [number, number], end: [number, number]) => {
     if (mapRef.current) {

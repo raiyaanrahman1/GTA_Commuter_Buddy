@@ -199,3 +199,71 @@ export const getCurrentDttm = (): string => {
   // Formats into local YYYY-MM-DDTHH:MM format required by input[type="datetime-local"]
   return new Date(now.getTime() - offset).toISOString().slice(0, 16);
 };
+
+const TORONTO_TIMEZONE = 'America/Toronto';
+const TUESDAY_INDEX = 2; // Sun=0, Mon=1, Tue=2, ..., Sat=6
+const DEMO_DEPARTURE_HOUR = 8;
+const WEEKDAY_MAP: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6
+};
+
+const getTorontoDateTimeParts = (date: Date) => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: TORONTO_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(date);
+
+  const getPart = (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((p) => p.type === type)?.value ?? '';
+
+  return {
+    year: Number(getPart('year')),
+    month: Number(getPart('month')),
+    day: Number(getPart('day')),
+    weekday: WEEKDAY_MAP[getPart('weekday')] ?? 0,
+    hour: Number(getPart('hour')),
+    minute: Number(getPart('minute')),
+    second: Number(getPart('second'))
+  };
+};
+
+const getTorontoOffsetMs = (utcDate: Date): number => {
+  const { year, month, day, hour, minute, second } = getTorontoDateTimeParts(utcDate);
+  const asUtcMs = Date.UTC(year, month - 1, day, hour, minute, second);
+  return asUtcMs - utcDate.getTime();
+};
+
+// Computes the closest following Tuesday at 08:00:00 America/Toronto as a UTC ISO-8601 string
+export const getNextDemoDeparture = (now: Date = new Date()): string => {
+  const { year, month, day, weekday, hour } = getTorontoDateTimeParts(now);
+
+  let daysAhead = (TUESDAY_INDEX - weekday + 7) % 7;
+  if (daysAhead === 0 && hour >= DEMO_DEPARTURE_HOUR) {
+    daysAhead = 7;
+  }
+
+  const targetCalendarDate = new Date(Date.UTC(year, month - 1, day + daysAhead));
+  const targetYear = targetCalendarDate.getUTCFullYear();
+  const targetMonth = targetCalendarDate.getUTCMonth() + 1;
+  const targetDay = targetCalendarDate.getUTCDate();
+
+  const utcGuessMs = Date.UTC(targetYear, targetMonth - 1, targetDay, DEMO_DEPARTURE_HOUR, 0, 0, 0);
+  const initialOffsetMs = getTorontoOffsetMs(new Date(utcGuessMs));
+  const refinedUtcMs = utcGuessMs - initialOffsetMs;
+  const refinedOffsetMs = getTorontoOffsetMs(new Date(refinedUtcMs));
+
+  return new Date(utcGuessMs - refinedOffsetMs).toISOString();
+};
