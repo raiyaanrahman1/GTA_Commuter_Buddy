@@ -13,7 +13,7 @@ export function Navbar() {
   const [drawerOpened, { open: openDrawer, close: closeDrawer }] = useDisclosure(false);
 
   return (
-    <header className="sticky top-0 z-50 h-[var(--navbar-height)] shrink-0 border-b border-slate-200 bg-white/85 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/85">
+    <header className="sticky top-0 z-50 h-[var(--navbar-height)] shrink-0 border-b border-slate-200/90 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-none">
       <div className="mx-auto grid h-full max-w-7xl grid-cols-2 items-center px-4 sm:px-6 md:grid-cols-3">
         {/* Left: Brand logo */}
         <div className="flex items-center">

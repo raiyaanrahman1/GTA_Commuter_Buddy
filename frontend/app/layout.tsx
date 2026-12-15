@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "@mantine/core/styles.css";
-import "@mantine/dates/styles.css";
 import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from "@mantine/core";
 import { Navbar } from "@/components/Navbar/Navbar";
 import "./globals.css";
@@ -34,9 +32,10 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
+        <meta name="color-scheme" content="dark light" />
         <ColorSchemeScript defaultColorScheme="dark" />
       </head>
-      <body className="min-h-dvh flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <body className="min-h-dvh flex flex-col bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
         <MantineProvider defaultColorScheme="dark">
           <Navbar />
           <div className="flex-1 flex flex-col">

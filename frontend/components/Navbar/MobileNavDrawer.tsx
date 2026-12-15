@@ -27,8 +27,8 @@ export function MobileNavDrawer({ opened, onClose, pathname }: MobileNavDrawerPr
         </div>
       }
       classNames={{
-        content: '!bg-white dark:!bg-slate-950 !text-slate-900 dark:!text-slate-100',
-        header: '!bg-white dark:!bg-slate-950 border-b border-slate-200 dark:border-slate-800',
+        content: 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100',
+        header: 'bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800',
         body: 'pt-4',
       }}
     >
