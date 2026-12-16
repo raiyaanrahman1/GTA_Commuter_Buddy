@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useRef } from 'react';
+import { useComputedColorScheme } from '@mantine/core';
 import type { MapRef } from 'react-map-gl/mapbox';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type mapboxgl from 'mapbox-gl';
@@ -11,6 +12,7 @@ import { useDepartureRefresh } from './useDepartureRefresh';
 import { useRouteLayerStyles } from './useRouteLayerStyles';
 import { useMapEventHandlers } from './useMapEventHandlers';
 import { getSafeLabelPositions, getCurrentDttm, getNextDemoDeparture } from '../utils/routeUtils';
+import { getMapTheme } from '../utils/mapTheme';
 import {
   DEMO_MODE,
   DEMO_ORIGIN_COORDS,
@@ -19,12 +21,15 @@ import {
 } from '../utils/demoConfig';
 import type { RouteState, RouteActions } from '../types';
 
-export const useMapState = (
-  mapRef: React.RefObject<MapRef | null>,
-  isDark: boolean = true
-) => {
+export const useMapState = (mapRef: React.RefObject<MapRef | null>) => {
   // 1. Core Map States (Single Source of Truth)
   const [mapInstance, setMapInstance] = useState<mapboxgl.Map | undefined>(undefined);
+  const [isMobileExpanded, setIsMobileExpanded] = useState(false);
+  const computedColorScheme = useComputedColorScheme('dark', {
+    getInitialValueInEffect: true,
+  });
+  const isDark = computedColorScheme === 'dark';
+  const { mapStyle, loadingOverlayColor } = getMapTheme(isDark);
   const [origin, setOrigin] = useState<[number, number] | null>(
     DEMO_MODE ? DEMO_ORIGIN_COORDS : null
   );
@@ -135,6 +140,10 @@ export const useMapState = (
     return getSafeLabelPositions(routeData.features);
   }, [routeData]);
 
+  const toggleMobileExpanded = useCallback(() => {
+    setIsMobileExpanded((prev) => !prev);
+  }, []);
+
   const routeState: RouteState = {
     origin,
     destination,
@@ -152,6 +161,9 @@ export const useMapState = (
     originInputProximity,
     destinationInputProximity,
     mapInstance,
+    mapStyle,
+    loadingOverlayColor,
+    isMobileExpanded,
     animatedRouteData,
     routeLayerStyles,
     labelPositions,
@@ -163,6 +175,7 @@ export const useMapState = (
     setDestination,
     setDepTimeOption,
     setSelectedRouteIndex,
+    toggleMobileExpanded,
     handleOriginResult,
     handleDestinationResult,
     handleDepartureChange,

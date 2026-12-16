@@ -7,21 +7,14 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import RoutingOptionsCard from './RoutingOptionsCard';
 import { useMapState } from './hooks/useMapState';
 import { RouteLabels } from './RouteLabels';
-import { LoadingOverlay, Loader, Text, useComputedColorScheme } from '@mantine/core';
+import { LoadingOverlay, Loader, Text } from '@mantine/core';
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
 
 export default function MapDisplay() {
   const mapRef = useRef<MapRef>(null);
-  const computedColorScheme = useComputedColorScheme('dark', {
-    getInitialValueInEffect: true,
-  });
-  const isDark = computedColorScheme === 'dark';
-  const mapStyle = isDark
-    ? 'mapbox://styles/mapbox/dark-v11'
-    : 'mapbox://styles/mapbox/streets-v12';
 
-  const { viewState, setViewState, routeState, routeActions } = useMapState(mapRef, isDark);
+  const { viewState, setViewState, routeState, routeActions } = useMapState(mapRef);
 
   return (
     <div className="relative w-full h-full">
@@ -40,7 +33,7 @@ export default function MapDisplay() {
         onClick={routeActions.onMapClick}
         interactiveLayerIds={routeState.routeData ? ['route-line'] : undefined}
         style={{ width: '100%', height: '100%' }}
-        mapStyle={mapStyle}
+        mapStyle={routeState.mapStyle}
         mapboxAccessToken={MAPBOX_TOKEN}
       >
         <LoadingOverlay
@@ -49,7 +42,7 @@ export default function MapDisplay() {
           overlayProps={{
             blur: 2,
             backgroundOpacity: 0.65,
-            color: isDark ? '#0b101b' : '#f6f4ef',
+            color: routeState.loadingOverlayColor,
           }}
           zIndex={0}
           transitionProps={{ transition: 'fade', duration: 200, exitDuration: routeState.loadingExitDuration }}

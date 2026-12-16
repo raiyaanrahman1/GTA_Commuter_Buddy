@@ -1,10 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { IconAdjustmentsHorizontal, IconChevronDown, IconChevronUp } from '@tabler/icons-react';
 import type { RouteState, RouteActions } from './types';
 import type mapboxgl from 'mapbox-gl';
 
+import { RoutingOptionsHeader } from './routingOptions/RoutingOptionsHeader';
 import { RouteSearchFields } from './routingOptions/RouteSearchFields';
 import { DepartureTimeSelector } from './routingOptions/DepartureTimeSelector';
 import { BudgetControls } from './routingOptions/BudgetControls';
@@ -23,8 +22,6 @@ const RoutingOptionsCard = ({
   routeState,
   routeActions
 }: RoutingOptionsProps) => {
-  const [isMobileExpanded, setIsMobileExpanded] = useState(false);
-
   const {
     originInputProximity,
     destinationInputProximity,
@@ -35,6 +32,7 @@ const RoutingOptionsCard = ({
     routeMetadata,
     routeData,
     selectedRouteIndex,
+    isMobileExpanded,
     fetchError
   } = routeState;
 
@@ -45,7 +43,8 @@ const RoutingOptionsCard = ({
     setDepTimeOption,
     handleBudgetChange,
     clearFetchQueue,
-    setSelectedRouteIndex
+    setSelectedRouteIndex,
+    toggleMobileExpanded
   } = routeActions;
 
   return (
@@ -56,32 +55,12 @@ const RoutingOptionsCard = ({
           : 'w-fit max-w-[calc(100%-1.5rem)] p-1.5'
       }`}
     >
-      {/* Mobile collapsible header */}
-      <button
-        type="button"
-        onClick={() => setIsMobileExpanded((prev) => !prev)}
-        aria-expanded={isMobileExpanded}
-        aria-controls="routing-options-panel"
-        className="flex sm:hidden w-full items-center justify-between gap-2.5 rounded-lg px-2 py-1 text-left text-sm font-bold text-ink transition-colors hover:bg-surface-elevated cursor-pointer"
-      >
-        <span className="inline-flex items-center gap-2">
-          <IconAdjustmentsHorizontal size={16} stroke={2} className="text-brand-text shrink-0" aria-hidden="true" />
-          <span>Get Directions</span>
-          {!isMobileExpanded && (
-            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-text">
-              ${budget} max
-            </span>
-          )}
-        </span>
-        {isMobileExpanded ? (
-          <IconChevronUp size={16} stroke={2} className="text-ink-muted shrink-0" aria-hidden="true" />
-        ) : (
-          <IconChevronDown size={16} stroke={2} className="text-ink-muted shrink-0" aria-hidden="true" />
-        )}
-      </button>
-
-      {/* Desktop static header */}
-      <h2 className="hidden sm:block text-sm font-bold text-ink">Get Directions</h2>
+      <RoutingOptionsHeader
+        isMobileExpanded={isMobileExpanded}
+        onToggleMobileExpanded={toggleMobileExpanded}
+        budget={budget}
+        panelId="routing-options-panel"
+      />
 
       {/* Collapsible controls body (always visible on desktop) */}
       <div

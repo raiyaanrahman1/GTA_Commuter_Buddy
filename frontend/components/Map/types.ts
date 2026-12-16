@@ -32,6 +32,9 @@ export interface RouteState {
   destinationInputProximity: [number, number];
   
   mapInstance: mapboxgl.Map | undefined;
+  mapStyle: string;
+  loadingOverlayColor: string;
+  isMobileExpanded: boolean;
   animatedRouteData: FeatureCollection<Geometry> | null;
   routeLayerStyles: LayerProps;
   labelPositions: LabelPosition[];
@@ -43,6 +46,7 @@ export interface RouteActions {
   setDestination: (coords: [number, number] | null) => void;
   setDepTimeOption: (option: string) => void;
   setSelectedRouteIndex: (idx: number | null) => void;
+  toggleMobileExpanded: () => void;
   handleOriginResult: (coords: [number, number] | null) => void;
   handleDestinationResult: (coords: [number, number] | null) => void;
   handleDepartureChange: (newDttm: string, delay: number, message?: string | null) => void;
