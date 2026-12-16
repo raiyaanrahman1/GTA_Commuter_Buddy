@@ -37,6 +37,7 @@ const RoutingOptionsCard = ({
     routeData,
     selectedRouteIndex,
     isMobileExpanded,
+    clearCount,
     fetchError
   } = routeState;
 
@@ -49,6 +50,7 @@ const RoutingOptionsCard = ({
     setDepTimeOption,
     handleBudgetChange,
     clearFetchQueue,
+    clearTrip,
     setSelectedRouteIndex,
     toggleMobileExpanded
   } = routeActions;
@@ -64,6 +66,7 @@ const RoutingOptionsCard = ({
       <RoutingOptionsHeader
         isMobileExpanded={isMobileExpanded}
         onToggleMobileExpanded={toggleMobileExpanded}
+        onClear={clearTrip}
         budget={budget}
         panelId="routing-options-panel"
       />
@@ -85,6 +88,7 @@ const RoutingOptionsCard = ({
           onDestinationLabelChange={setDestinationLabel}
           onOriginResult={handleOriginResult}
           onDestinationResult={handleDestinationResult}
+          clearCount={clearCount}
           demoMode={demoMode}
         />
 

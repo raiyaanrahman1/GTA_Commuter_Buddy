@@ -23,6 +23,7 @@ interface RouteSearchFieldsProps {
   onDestinationLabelChange?: (label: string) => void;
   onOriginResult: (result: [number, number] | null) => void;
   onDestinationResult: (result: [number, number] | null) => void;
+  clearCount?: number;
   demoMode?: boolean;
 }
 
@@ -37,11 +38,13 @@ export const RouteSearchFields = ({
   onDestinationLabelChange,
   onOriginResult,
   onDestinationResult,
+  clearCount = 0,
   demoMode = false
 }: RouteSearchFieldsProps) => {
   return (
     <>
       <MapSearchInput
+        key={`origin-${clearCount}`}
         accessToken={accessToken}
         mapInstance={mapInstance}
         proximity={originProximity}
@@ -52,6 +55,7 @@ export const RouteSearchFields = ({
         onResult={onOriginResult}
       />
       <MapSearchInput
+        key={`destination-${clearCount}`}
         accessToken={accessToken}
         mapInstance={mapInstance}
         proximity={destinationProximity}

@@ -37,6 +37,7 @@ export interface RouteState {
   mapStyle: string;
   loadingOverlayColor: string;
   isMobileExpanded: boolean;
+  clearCount: number;
   animatedRouteData: FeatureCollection<Geometry> | null;
   routeLayerStyles: LayerProps;
   labelPositions: LabelPosition[];
@@ -56,6 +57,7 @@ export interface RouteActions {
   handleDepartureChange: (newDttm: string, delay: number, message?: string | null) => void;
   handleBudgetChange: (newBudget: number) => void;
   clearFetchQueue: () => void;
+  clearTrip: () => void;
   
   onMapLoad: () => void;
   onMapClick: (event: mapboxgl.MapMouseEvent) => void;

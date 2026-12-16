@@ -22,6 +22,10 @@ import {
 } from '../utils/demoConfig';
 import type { RouteState, RouteActions } from '../types';
 
+const DEFAULT_MAX_TOLL_COST = 200.0;
+const DEFAULT_BUDGET = 0;
+const DEFAULT_DEP_TIME_OPTION = 'Leave Now';
+
 export const useMapState = (
   mapRef: React.RefObject<MapRef | null>,
   demoMode: boolean = false
@@ -29,6 +33,7 @@ export const useMapState = (
   // 1. Core Map States (Single Source of Truth)
   const [mapInstance, setMapInstance] = useState<mapboxgl.Map | undefined>(undefined);
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
+  const [clearCount, setClearCount] = useState(0);
   const computedColorScheme = useComputedColorScheme('dark', {
     getInitialValueInEffect: true,
   });
@@ -48,9 +53,9 @@ export const useMapState = (
   );
   const [routeData, setRouteData] = useState<FeatureCollection<Geometry> | null>(null);
   const [routeMetadata, setRouteMetadata] = useState<string | null>(null);
-  const [maxTollCost, setMaxTollCost] = useState(200.0);
-  const [budget, setBudget] = useState<number>(demoMode ? DEMO_BUDGET_DOLLARS : 0);
-  const [depTimeOption, setDepTimeOption] = useState(demoMode ? 'Depart At' : 'Leave Now');
+  const [maxTollCost, setMaxTollCost] = useState(DEFAULT_MAX_TOLL_COST);
+  const [budget, setBudget] = useState<number>(demoMode ? DEMO_BUDGET_DOLLARS : DEFAULT_BUDGET);
+  const [depTimeOption, setDepTimeOption] = useState(demoMode ? 'Depart At' : DEFAULT_DEP_TIME_OPTION);
   const [departureDttm, setDepartureDttm] = useState<string>(() =>
     demoMode ? getNextDemoDeparture() : getCurrentDttm()
   );
@@ -154,6 +159,25 @@ export const useMapState = (
     setIsMobileExpanded((prev) => !prev);
   }, []);
 
+  const clearTrip = useCallback(() => {
+    hasTriggeredDemoRef.current = true;
+    clearFetchQueue();
+    stopLoading();
+    setOrigin(null);
+    setDestination(null);
+    setOriginLabel('');
+    setDestinationLabel('');
+    setRouteData(null);
+    setRouteMetadata(null);
+    setMaxTollCost(DEFAULT_MAX_TOLL_COST);
+    setBudget(DEFAULT_BUDGET);
+    setDepTimeOption(DEFAULT_DEP_TIME_OPTION);
+    setDepartureDttm(getCurrentDttm());
+    setSelectedRouteIndex(null);
+    setFetchError(null);
+    setClearCount((prev) => prev + 1);
+  }, [clearFetchQueue, stopLoading]);
+
   const routeState: RouteState = {
     origin,
     destination,
@@ -176,6 +200,7 @@ export const useMapState = (
     mapStyle,
     loadingOverlayColor,
     isMobileExpanded,
+    clearCount,
     animatedRouteData,
     routeLayerStyles,
     labelPositions,
@@ -195,6 +220,7 @@ export const useMapState = (
     handleDepartureChange,
     handleBudgetChange,
     clearFetchQueue,
+    clearTrip,
     onMapLoad,
     onMapClick
   };
