@@ -58,7 +58,10 @@ export const DepartureTimeSelector = ({
             timePickerProps={{
               format: '12h',
               minutesStep: 5,
-              withDropdown: true
+              withDropdown: true,
+              popoverProps: {
+                withinPortal: false
+              }
             }}
             presets={[
               { value: dayjs().format('YYYY-MM-DD HH:mm:ss'), label: 'Today' },
