@@ -1,6 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { getNextDemoDeparture } from './routeUtils.ts';
+import {
+  getNextDemoDeparture,
+  parseDepartureDate,
+  shouldCommitDepartureDraft
+} from './routeUtils.ts';
 
 describe('getNextDemoDeparture', () => {
   it('returns the same Tuesday at 08:00 America/Toronto (EST) when called before 08:00 on Tuesday', () => {
@@ -73,5 +77,46 @@ describe('getNextDemoDeparture', () => {
     // Tuesday, Dec 29, 2026 at 08:00 EST = 13:00Z -> Tuesday, Jan 5, 2027 at 08:00 EST = 13:00Z
     const yearEnd = new Date('2026-12-29T13:00:00.000Z');
     assert.equal(getNextDemoDeparture(yearEnd), '2027-01-05T13:00:00.000Z');
+  });
+});
+
+describe('parseDepartureDate', () => {
+  it('returns null for null, empty, or invalid strings', () => {
+    assert.equal(parseDepartureDate(null), null);
+    assert.equal(parseDepartureDate(''), null);
+    assert.equal(parseDepartureDate('not-a-date'), null);
+  });
+
+  it('parses UTC ISO strings accurately', () => {
+    const parsed = parseDepartureDate('2026-12-22T13:00:00.000Z');
+    assert.ok(parsed instanceof Date);
+    assert.equal(parsed.toISOString(), '2026-12-22T13:00:00.000Z');
+  });
+
+  it('parses Mantine space-separated local datetime strings identically to ISO local strings', () => {
+    const fromSpace = parseDepartureDate('2026-12-22 08:00:00');
+    const fromIsoLocal = parseDepartureDate('2026-12-22T08:00:00');
+    assert.ok(fromSpace instanceof Date);
+    assert.ok(fromIsoLocal instanceof Date);
+    assert.equal(fromSpace.getTime(), fromIsoLocal.getTime());
+  });
+});
+
+describe('shouldCommitDepartureDraft', () => {
+  it('returns false when draft is null', () => {
+    assert.equal(shouldCommitDepartureDraft(null, new Date('2026-12-22T13:00:00.000Z')), false);
+    assert.equal(shouldCommitDepartureDraft(null, null), false);
+  });
+
+  it('returns true when committed is null and draft is present', () => {
+    assert.equal(shouldCommitDepartureDraft(new Date('2026-12-22T13:00:00.000Z'), null), true);
+  });
+
+  it('compares timestamps accurately', () => {
+    const d1 = new Date('2026-12-22T13:00:00.000Z');
+    const d2 = new Date('2026-12-22T13:00:00.000Z');
+    const d3 = new Date('2026-12-22T13:05:00.000Z');
+    assert.equal(shouldCommitDepartureDraft(d1, d2), false);
+    assert.equal(shouldCommitDepartureDraft(d1, d3), true);
   });
 });

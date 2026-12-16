@@ -267,3 +267,23 @@ export const getNextDemoDeparture = (now: Date = new Date()): string => {
 
   return new Date(utcGuessMs - refinedOffsetMs).toISOString();
 };
+
+const LOCAL_SPACE_DATETIME_REGEX = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/;
+
+export const parseDepartureDate = (value: string | null): Date | null => {
+  if (!value) return null;
+  const normalized = LOCAL_SPACE_DATETIME_REGEX.test(value)
+    ? value.replace(' ', 'T')
+    : value;
+  const parsed = new Date(normalized);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+};
+
+export const shouldCommitDepartureDraft = (
+  draftDate: Date | null,
+  committedDate: Date | null
+): boolean => {
+  if (!draftDate) return false;
+  if (!committedDate) return true;
+  return draftDate.getTime() !== committedDate.getTime();
+};
