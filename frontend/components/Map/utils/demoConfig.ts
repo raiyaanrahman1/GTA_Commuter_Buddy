@@ -1,6 +1,3 @@
-// Toggle Demo Mode startup behavior (no runtime UI toggle)
-export const DEMO_MODE = true;
-
 export const DEMO_ORIGIN_LABEL = 'Hamilton Public Library';
 export const DEMO_DESTINATION_LABEL =
   'Markham Public Library - Thornhill Community Centre Branch';

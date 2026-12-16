@@ -8,10 +8,21 @@ import RoutingOptionsCard from './RoutingOptionsCard';
 import { useMapState } from './hooks/useMapState';
 import { RouteLabels } from './RouteLabels';
 import { LoadingOverlay, Loader, Text, useComputedColorScheme } from '@mantine/core';
+import type { TripUrlState } from './utils/routeUrlState';
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
 
-export default function MapDisplay() {
+export interface MapDisplayProps {
+  demoMode?: boolean;
+  initialState?: Partial<TripUrlState>;
+  onTripStateChange?: (state: TripUrlState | null) => void;
+}
+
+export default function MapDisplay({
+  demoMode = true,
+  initialState,
+  onTripStateChange
+}: MapDisplayProps) {
   const mapRef = useRef<MapRef>(null);
   const computedColorScheme = useComputedColorScheme('dark', {
     getInitialValueInEffect: true,
@@ -21,7 +32,12 @@ export default function MapDisplay() {
     ? 'mapbox://styles/mapbox/dark-v11'
     : 'mapbox://styles/mapbox/streets-v12';
 
-  const { viewState, setViewState, routeState, routeActions } = useMapState(mapRef, isDark);
+  const { viewState, setViewState, routeState, routeActions } = useMapState(mapRef, {
+    demoMode,
+    isDark,
+    initialState,
+    onTripStateChange
+  });
 
   return (
     <div className="relative w-full h-full">
