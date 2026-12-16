@@ -11,7 +11,17 @@ import { LoadingOverlay, Loader, Text, useComputedColorScheme } from '@mantine/c
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
 
-export default function MapDisplay() {
+export interface MapDisplayProps {
+  demoMode?: boolean;
+  syncUrlState?: boolean;
+  initialQueryString?: string;
+}
+
+export default function MapDisplay({
+  demoMode = false,
+  syncUrlState = false,
+  initialQueryString = ''
+}: MapDisplayProps) {
   const mapRef = useRef<MapRef>(null);
   const computedColorScheme = useComputedColorScheme('dark', {
     getInitialValueInEffect: true,
@@ -21,7 +31,12 @@ export default function MapDisplay() {
     ? 'mapbox://styles/mapbox/dark-v11'
     : 'mapbox://styles/mapbox/streets-v12';
 
-  const { viewState, setViewState, routeState, routeActions } = useMapState(mapRef, isDark);
+  const { viewState, setViewState, routeState, routeActions } = useMapState(mapRef, {
+    isDark,
+    demoMode,
+    syncUrlState,
+    initialQueryString
+  });
 
   return (
     <div className="relative w-full h-full">

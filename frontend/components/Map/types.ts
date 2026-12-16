@@ -14,9 +14,19 @@ export interface CachedLocation {
   accuracy: number;
 }
 
+export interface MapStateOptions {
+  isDark?: boolean;
+  demoMode?: boolean;
+  syncUrlState?: boolean;
+  initialQueryString?: string;
+}
+
 export interface RouteState {
   origin: [number, number] | null;
   destination: [number, number] | null;
+  originLabel: string;
+  destinationLabel: string;
+  searchResetKey: number;
   routeData: FeatureCollection<Geometry> | null;
   routeMetadata: string | null;
   maxTollCost: number;
@@ -43,10 +53,11 @@ export interface RouteActions {
   setDestination: (coords: [number, number] | null) => void;
   setDepTimeOption: (option: string) => void;
   setSelectedRouteIndex: (idx: number | null) => void;
-  handleOriginResult: (coords: [number, number] | null) => void;
-  handleDestinationResult: (coords: [number, number] | null) => void;
+  handleOriginResult: (coords: [number, number] | null, label?: string) => void;
+  handleDestinationResult: (coords: [number, number] | null, label?: string) => void;
   handleDepartureChange: (newDttm: string, delay: number, message?: string | null) => void;
   handleBudgetChange: (newBudget: number) => void;
+  handleClearAll: () => void;
   clearFetchQueue: () => void;
   
   onMapLoad: () => void;

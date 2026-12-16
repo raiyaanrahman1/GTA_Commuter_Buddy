@@ -28,6 +28,9 @@ const RoutingOptionsCard = ({
   const {
     originInputProximity,
     destinationInputProximity,
+    originLabel,
+    destinationLabel,
+    searchResetKey,
     departureDttm,
     depTimeOption,
     budget,
@@ -44,6 +47,7 @@ const RoutingOptionsCard = ({
     handleDepartureChange,
     setDepTimeOption,
     handleBudgetChange,
+    handleClearAll,
     clearFetchQueue,
     setSelectedRouteIndex
   } = routeActions;
@@ -57,31 +61,51 @@ const RoutingOptionsCard = ({
       }`}
     >
       {/* Mobile collapsible header */}
-      <button
-        type="button"
-        onClick={() => setIsMobileExpanded((prev) => !prev)}
-        aria-expanded={isMobileExpanded}
-        aria-controls="routing-options-panel"
-        className="flex sm:hidden w-full items-center justify-between gap-2.5 rounded-lg px-2 py-1 text-left text-sm font-bold text-ink transition-colors hover:bg-surface-elevated cursor-pointer"
-      >
-        <span className="inline-flex items-center gap-2">
-          <IconAdjustmentsHorizontal size={16} stroke={2} className="text-brand-text shrink-0" aria-hidden="true" />
-          <span>Get Directions</span>
-          {!isMobileExpanded && (
-            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-text">
-              ${budget} max
-            </span>
+      <div className="flex sm:hidden w-full items-center justify-between gap-1">
+        <button
+          type="button"
+          onClick={() => setIsMobileExpanded((prev) => !prev)}
+          aria-expanded={isMobileExpanded}
+          aria-controls="routing-options-panel"
+          className="flex flex-1 items-center justify-between gap-2.5 rounded-lg px-2 py-1 text-left text-sm font-bold text-ink transition-colors hover:bg-surface-elevated cursor-pointer"
+        >
+          <span className="inline-flex items-center gap-2">
+            <IconAdjustmentsHorizontal size={16} stroke={2} className="text-brand-text shrink-0" aria-hidden="true" />
+            <span>Get Directions</span>
+            {!isMobileExpanded && (
+              <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-text">
+                ${budget} max
+              </span>
+            )}
+          </span>
+          {isMobileExpanded ? (
+            <IconChevronUp size={16} stroke={2} className="text-ink-muted shrink-0" aria-hidden="true" />
+          ) : (
+            <IconChevronDown size={16} stroke={2} className="text-ink-muted shrink-0" aria-hidden="true" />
           )}
-        </span>
-        {isMobileExpanded ? (
-          <IconChevronUp size={16} stroke={2} className="text-ink-muted shrink-0" aria-hidden="true" />
-        ) : (
-          <IconChevronDown size={16} stroke={2} className="text-ink-muted shrink-0" aria-hidden="true" />
+        </button>
+        {isMobileExpanded && (
+          <button
+            type="button"
+            onClick={handleClearAll}
+            className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors cursor-pointer"
+          >
+            Clear
+          </button>
         )}
-      </button>
+      </div>
 
       {/* Desktop static header */}
-      <h2 className="hidden sm:block text-sm font-bold text-ink">Get Directions</h2>
+      <div className="hidden sm:flex items-center justify-between gap-2">
+        <h2 className="text-sm font-bold text-ink">Get Directions</h2>
+        <button
+          type="button"
+          onClick={handleClearAll}
+          className="rounded-md px-2 py-0.5 text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-elevated transition-colors cursor-pointer"
+        >
+          Clear
+        </button>
+      </div>
 
       {/* Collapsible controls body (always visible on desktop) */}
       <div
@@ -94,6 +118,9 @@ const RoutingOptionsCard = ({
           mapInstance={mapInstance}
           originProximity={originInputProximity}
           destinationProximity={destinationInputProximity}
+          originLabel={originLabel}
+          destinationLabel={destinationLabel}
+          searchResetKey={searchResetKey}
           onOriginResult={handleOriginResult}
           onDestinationResult={handleDestinationResult}
         />

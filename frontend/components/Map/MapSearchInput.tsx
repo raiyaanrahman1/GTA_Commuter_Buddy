@@ -15,7 +15,7 @@ interface MapSearchInputProps {
   proximity: [number, number];
   placeholder: string;
   initialValue?: string;
-  onResult: (coords: [number, number] | null) => void;
+  onResult: (coords: [number, number] | null, label?: string) => void;
 }
 
 export default function MapSearchInput({
@@ -96,7 +96,7 @@ export default function MapSearchInput({
     setLoading(false);
     lastGeolocRef.current = null; // Clear stable geoloc ref on input clear
     shouldSuggestRef.current = true; // Allow search suggestions again once cleared
-    onResult(null); // Notify parent to clear origin/destination coordinate markers
+    onResult(null, ''); // Notify parent to clear origin/destination coordinate markers
   }, [onResult]);
 
   // Handle browser GPS geocoding lookup with intersecting uncertainty circles
@@ -141,7 +141,7 @@ export default function MapSearchInput({
           shouldSuggestRef.current = false; // Block suggest API for "Your Location" selection
           setValue('Your Location');
           setSuggestions([]);
-          onResult(coords);
+          onResult(coords, 'Your Location');
           setLoading(false);
         },
         (error) => {
@@ -184,7 +184,7 @@ export default function MapSearchInput({
 
       if (res?.features?.length > 0) {
         const coords = res.features[0].geometry.coordinates as [number, number];
-        onResult(coords);
+        onResult(coords, displayName);
       }
     } catch (err) {
       console.error('Retrieve coordinate error:', err);

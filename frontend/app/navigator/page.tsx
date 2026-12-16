@@ -1,5 +1,6 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import MapDisplay from '@/components/Map/MapDisplay';
+import NavigatorMapClient from './NavigatorMapClient';
 
 export const metadata: Metadata = {
   title: 'Navigator | GTA CommuterBuddy',
@@ -9,7 +10,9 @@ export const metadata: Metadata = {
 export default function NavigatorPage() {
   return (
     <main className="w-full h-[calc(100dvh_-_var(--navbar-height))]">
-      <MapDisplay />
+      <Suspense fallback={<div className="w-full h-full bg-canvas" />}>
+        <NavigatorMapClient />
+      </Suspense>
     </main>
   );
 }

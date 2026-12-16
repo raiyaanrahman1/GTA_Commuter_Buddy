@@ -10,37 +10,133 @@ import { useRouteAnimation } from './useRouteAnimation';
 import { useDepartureRefresh } from './useDepartureRefresh';
 import { useRouteLayerStyles } from './useRouteLayerStyles';
 import { useMapEventHandlers } from './useMapEventHandlers';
+import { useUrlStateSync } from './useUrlStateSync';
 import { getSafeLabelPositions, getCurrentDttm, getNextDemoDeparture } from '../utils/routeUtils';
 import {
-  DEMO_MODE,
   DEMO_ORIGIN_COORDS,
   DEMO_DESTINATION_COORDS,
+  DEMO_ORIGIN_LABEL,
+  DEMO_DESTINATION_LABEL,
   DEMO_BUDGET_DOLLARS
 } from '../utils/demoConfig';
-import type { RouteState, RouteActions } from '../types';
+import {
+  parseTripQueryParams,
+  type TripUrlState
+} from '../utils/urlStateCodec';
+import type { MapStateOptions, RouteState, RouteActions } from '../types';
+
+interface InitialTripConfig {
+  state: TripUrlState;
+  isUrlHydrated: boolean;
+  shouldAutoFetchOnLoad: boolean;
+}
+
+const buildDemoTripState = (): TripUrlState => ({
+  origin: DEMO_ORIGIN_COORDS,
+  destination: DEMO_DESTINATION_COORDS,
+  originLabel: DEMO_ORIGIN_LABEL,
+  destinationLabel: DEMO_DESTINATION_LABEL,
+  budget: DEMO_BUDGET_DOLLARS,
+  depTimeOption: 'Depart At',
+  departureDttm: getNextDemoDeparture(),
+  selectedRoute: null
+});
+
+const buildEmptyTripState = (): TripUrlState => ({
+  origin: null,
+  destination: null,
+  originLabel: '',
+  destinationLabel: '',
+  budget: 0,
+  depTimeOption: 'Leave Now',
+  departureDttm: getCurrentDttm(),
+  selectedRoute: null
+});
+
+const resolveInitialTripConfig = (
+  demoMode: boolean,
+  syncUrlState: boolean,
+  initialQueryString: string
+): InitialTripConfig => {
+  if (syncUrlState && initialQueryString.trim() !== '') {
+    const parsed = parseTripQueryParams(
+      initialQueryString,
+      buildDemoTripState(),
+      getCurrentDttm()
+    );
+    if (parsed.source === 'url') {
+      return {
+        state: parsed.state,
+        isUrlHydrated: true,
+        shouldAutoFetchOnLoad: true
+      };
+    }
+  }
+
+  if (demoMode) {
+    return {
+      state: buildDemoTripState(),
+      isUrlHydrated: false,
+      shouldAutoFetchOnLoad: true
+    };
+  }
+
+  return {
+    state: buildEmptyTripState(),
+    isUrlHydrated: false,
+    shouldAutoFetchOnLoad: false
+  };
+};
 
 export const useMapState = (
   mapRef: React.RefObject<MapRef | null>,
-  isDark: boolean = true
+  options: MapStateOptions = {}
 ) => {
+  const {
+    isDark = true,
+    demoMode = false,
+    syncUrlState = false,
+    initialQueryString = ''
+  } = options;
+
+  const [initialConfig] = useState<InitialTripConfig>(() =>
+    resolveInitialTripConfig(demoMode, syncUrlState, initialQueryString)
+  );
+
   // 1. Core Map States (Single Source of Truth)
   const [mapInstance, setMapInstance] = useState<mapboxgl.Map | undefined>(undefined);
-  const [origin, setOrigin] = useState<[number, number] | null>(
-    DEMO_MODE ? DEMO_ORIGIN_COORDS : null
-  );
-  const [destination, setDestination] = useState<[number, number] | null>(
-    DEMO_MODE ? DEMO_DESTINATION_COORDS : null
-  );
+  const [origin, setOrigin] = useState<[number, number] | null>(initialConfig.state.origin);
+  const [destination, setDestination] = useState<[number, number] | null>(initialConfig.state.destination);
+  const [originLabel, setOriginLabel] = useState<string>(initialConfig.state.originLabel);
+  const [destinationLabel, setDestinationLabel] = useState<string>(initialConfig.state.destinationLabel);
+  const [searchResetKey, setSearchResetKey] = useState<number>(0);
   const [routeData, setRouteData] = useState<FeatureCollection<Geometry> | null>(null);
   const [routeMetadata, setRouteMetadata] = useState<string | null>(null);
   const [maxTollCost, setMaxTollCost] = useState(200.0);
-  const [budget, setBudget] = useState<number>(DEMO_MODE ? DEMO_BUDGET_DOLLARS : 0);
-  const [depTimeOption, setDepTimeOption] = useState(DEMO_MODE ? 'Depart At' : 'Leave Now');
-  const [departureDttm, setDepartureDttm] = useState<string>(() =>
-    DEMO_MODE ? getNextDemoDeparture() : getCurrentDttm()
+  const [budget, setBudget] = useState<number>(initialConfig.state.budget);
+  const [depTimeOption, setDepTimeOption] = useState<string>(initialConfig.state.depTimeOption);
+  const [departureDttm, setDepartureDttm] = useState<string>(initialConfig.state.departureDttm);
+  const [selectedRouteIndex, setSelectedRouteIndex] = useState<number | null>(
+    initialConfig.state.selectedRoute
   );
-  const [selectedRouteIndex, setSelectedRouteIndex] = useState<number | null>(null);
   const [fetchError, setFetchError] = useState<string | null>(null);
+
+  const shouldSyncUrlRef = useRef<boolean>(initialConfig.isUrlHydrated);
+  const initialSelectedRouteRef = useRef<number | null>(initialConfig.state.selectedRoute);
+
+  const markUserEdit = useCallback(() => {
+    shouldSyncUrlRef.current = true;
+  }, []);
+
+  const handleSetDepTimeOption = useCallback((option: string) => {
+    shouldSyncUrlRef.current = true;
+    setDepTimeOption(option);
+  }, []);
+
+  const handleSetSelectedRouteIndex = useCallback((idx: number | null) => {
+    shouldSyncUrlRef.current = true;
+    setSelectedRouteIndex(idx);
+  }, []);
 
   // 2. Delegate Loading Overlay State
   const {
@@ -61,7 +157,7 @@ export const useMapState = (
     flyToCoords,
     originInputProximity,
     destinationInputProximity
-  } = useMapView(mapRef, origin, destination, DEMO_MODE);
+  } = useMapView(mapRef, origin, destination, initialConfig.shouldAutoFetchOnLoad);
 
   // 4. Delegate directions API Fetching
   const {
@@ -82,26 +178,38 @@ export const useMapState = (
   const {
     handleOriginResult,
     handleDestinationResult,
-    handleDepartureChange,
+    handleDepartureChange: baseHandleDepartureChange,
     handleBudgetChange
   } = useRouteOptionHandlers({
     origin,
     setOrigin,
+    setOriginLabel,
     destination,
     setDestination,
+    setDestinationLabel,
     budget,
     setBudget,
     departureDttm,
     setDepartureDttm,
     setSelectedRouteIndex,
+    initialSelectedRouteRef,
     routeData,
     fitMapBounds,
     flyToCoords,
-    queueFetchDirections
+    queueFetchDirections,
+    onUserEdit: markUserEdit
   });
 
+  const handleUserDepartureChange = useCallback(
+    (newDttm: string, delay: number, message?: string | null) => {
+      shouldSyncUrlRef.current = true;
+      baseHandleDepartureChange(newDttm, delay, message);
+    },
+    [baseHandleDepartureChange]
+  );
+
   // 6. Delegate departure time auto-refresh timing
-  useDepartureRefresh(depTimeOption, handleDepartureChange);
+  useDepartureRefresh(depTimeOption, baseHandleDepartureChange);
 
   // 7. Delegate route polyline drawing animations
   const animatedRouteData = useRouteAnimation(routeData);
@@ -113,21 +221,76 @@ export const useMapState = (
   const { onMapLoad: baseOnMapLoad, onMapClick } = useMapEventHandlers({
     mapRef,
     setMapInstance,
-    setSelectedRouteIndex
+    setSelectedRouteIndex: handleSetSelectedRouteIndex
   });
 
-  // 10. Frame bounds and fetch the Demo Route once the map finishes loading
-  const hasTriggeredDemoRef = useRef(false);
+  // 10. Frame bounds and fetch the startup Geo Route (URL-hydrated or Demo Route) once the map finishes loading
+  const hasTriggeredStartupRef = useRef(false);
 
   const onMapLoad = useCallback(() => {
     baseOnMapLoad();
-    if (!DEMO_MODE || hasTriggeredDemoRef.current) return;
-    hasTriggeredDemoRef.current = true;
+    if (!initialConfig.shouldAutoFetchOnLoad || hasTriggeredStartupRef.current) return;
+    hasTriggeredStartupRef.current = true;
     if (origin && destination) {
       fitMapBounds(origin, destination);
-      queueFetchDirections(origin, destination, departureDttm, budget, 0);
+      // Leave Now startup fetches are already triggered on mount by useDepartureRefresh
+      if (depTimeOption !== 'Leave Now') {
+        queueFetchDirections(origin, destination, departureDttm, budget, 0);
+      }
     }
-  }, [baseOnMapLoad, origin, destination, departureDttm, budget, fitMapBounds, queueFetchDirections]);
+  }, [
+    baseOnMapLoad,
+    initialConfig.shouldAutoFetchOnLoad,
+    origin,
+    destination,
+    depTimeOption,
+    departureDttm,
+    budget,
+    fitMapBounds,
+    queueFetchDirections
+  ]);
+
+  // 11. One-click Clear All action (resets to Leave Now without re-triggering Demo Mode)
+  const handleClearAll = useCallback(() => {
+    hasTriggeredStartupRef.current = true;
+    initialSelectedRouteRef.current = null;
+    shouldSyncUrlRef.current = true;
+
+    clearFetchQueue();
+    stopLoading();
+
+    setOrigin(null);
+    setDestination(null);
+    setOriginLabel('');
+    setDestinationLabel('');
+    setRouteData(null);
+    setRouteMetadata(null);
+    setMaxTollCost(200.0);
+    setBudget(0);
+    setDepTimeOption('Leave Now');
+    setDepartureDttm(getCurrentDttm());
+    setSelectedRouteIndex(null);
+    setFetchError(null);
+    setSearchResetKey((prev) => prev + 1);
+
+    if (syncUrlState && typeof window !== 'undefined' && window.location.search !== '') {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, [clearFetchQueue, stopLoading, syncUrlState]);
+
+  // 12. Sync user trip edits to URL query parameters via history replacement on /navigator
+  useUrlStateSync({
+    syncUrlState,
+    shouldSyncUrlRef,
+    origin,
+    destination,
+    originLabel,
+    destinationLabel,
+    budget,
+    depTimeOption,
+    departureDttm,
+    selectedRouteIndex
+  });
 
   // Project and disperse route label positions
   const labelPositions = useMemo(() => {
@@ -138,6 +301,9 @@ export const useMapState = (
   const routeState: RouteState = {
     origin,
     destination,
+    originLabel,
+    destinationLabel,
+    searchResetKey,
     routeData,
     routeMetadata,
     maxTollCost,
@@ -161,12 +327,13 @@ export const useMapState = (
   const routeActions: RouteActions = {
     setOrigin,
     setDestination,
-    setDepTimeOption,
-    setSelectedRouteIndex,
+    setDepTimeOption: handleSetDepTimeOption,
+    setSelectedRouteIndex: handleSetSelectedRouteIndex,
     handleOriginResult,
     handleDestinationResult,
-    handleDepartureChange,
+    handleDepartureChange: handleUserDepartureChange,
     handleBudgetChange,
+    handleClearAll,
     clearFetchQueue,
     onMapLoad,
     onMapClick
