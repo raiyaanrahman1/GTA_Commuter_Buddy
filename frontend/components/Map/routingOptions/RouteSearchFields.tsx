@@ -3,7 +3,6 @@
 import dynamic from 'next/dynamic';
 import type mapboxgl from 'mapbox-gl';
 import {
-  DEMO_MODE,
   DEMO_ORIGIN_LABEL,
   DEMO_DESTINATION_LABEL
 } from '../utils/demoConfig';
@@ -18,8 +17,13 @@ interface RouteSearchFieldsProps {
   mapInstance: mapboxgl.Map | undefined;
   originProximity: [number, number];
   destinationProximity: [number, number];
+  originLabel?: string;
+  destinationLabel?: string;
+  onOriginLabelChange?: (label: string) => void;
+  onDestinationLabelChange?: (label: string) => void;
   onOriginResult: (result: [number, number] | null) => void;
   onDestinationResult: (result: [number, number] | null) => void;
+  demoMode?: boolean;
 }
 
 export const RouteSearchFields = ({
@@ -27,8 +31,13 @@ export const RouteSearchFields = ({
   mapInstance,
   originProximity,
   destinationProximity,
+  originLabel,
+  destinationLabel,
+  onOriginLabelChange,
+  onDestinationLabelChange,
   onOriginResult,
-  onDestinationResult
+  onDestinationResult,
+  demoMode = false
 }: RouteSearchFieldsProps) => {
   return (
     <>
@@ -37,7 +46,9 @@ export const RouteSearchFields = ({
         mapInstance={mapInstance}
         proximity={originProximity}
         placeholder="From: Origin..."
-        initialValue={DEMO_MODE ? DEMO_ORIGIN_LABEL : undefined}
+        initialValue={demoMode ? DEMO_ORIGIN_LABEL : undefined}
+        value={originLabel}
+        onValueChange={onOriginLabelChange}
         onResult={onOriginResult}
       />
       <MapSearchInput
@@ -45,7 +56,9 @@ export const RouteSearchFields = ({
         mapInstance={mapInstance}
         proximity={destinationProximity}
         placeholder="To: Destination..."
-        initialValue={DEMO_MODE ? DEMO_DESTINATION_LABEL : undefined}
+        initialValue={demoMode ? DEMO_DESTINATION_LABEL : undefined}
+        value={destinationLabel}
+        onValueChange={onDestinationLabelChange}
         onResult={onDestinationResult}
       />
     </>

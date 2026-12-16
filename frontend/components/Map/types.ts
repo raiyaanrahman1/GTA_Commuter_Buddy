@@ -17,6 +17,8 @@ export interface CachedLocation {
 export interface RouteState {
   origin: [number, number] | null;
   destination: [number, number] | null;
+  originLabel: string;
+  destinationLabel: string;
   routeData: FeatureCollection<Geometry> | null;
   routeMetadata: string | null;
   maxTollCost: number;
@@ -44,6 +46,8 @@ export interface RouteState {
 export interface RouteActions {
   setOrigin: (coords: [number, number] | null) => void;
   setDestination: (coords: [number, number] | null) => void;
+  setOriginLabel: (label: string) => void;
+  setDestinationLabel: (label: string) => void;
   setDepTimeOption: (option: string) => void;
   setSelectedRouteIndex: (idx: number | null) => void;
   toggleMobileExpanded: () => void;

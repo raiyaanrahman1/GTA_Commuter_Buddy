@@ -15,6 +15,8 @@ interface MapSearchInputProps {
   proximity: [number, number];
   placeholder: string;
   initialValue?: string;
+  value?: string;
+  onValueChange?: (value: string) => void;
   onResult: (coords: [number, number] | null) => void;
 }
 
@@ -23,9 +25,21 @@ export default function MapSearchInput({
   proximity,
   placeholder,
   initialValue = '',
+  value: controlledValue,
+  onValueChange,
   onResult
 }: MapSearchInputProps) {
-  const [value, setValue] = useState(initialValue);
+  const [internalValue, setInternalValue] = useState(initialValue);
+  const value = controlledValue !== undefined ? controlledValue : internalValue;
+  const setValue = useCallback(
+    (newVal: string) => {
+      if (controlledValue === undefined) {
+        setInternalValue(newVal);
+      }
+      onValueChange?.(newVal);
+    },
+    [controlledValue, onValueChange]
+  );
   const [suggestions, setSuggestions] = useState<SearchBoxSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   
@@ -33,7 +47,7 @@ export default function MapSearchInput({
   const [debouncedQuery] = useDebouncedValue(value, 300);
 
   // A stable flag to control whether suggest requests are allowed
-  const shouldSuggestRef = useRef(!initialValue);
+  const shouldSuggestRef = useRef(!(controlledValue ?? initialValue));
 
   // Store both coordinates and certainty radius to calculate circle intersections
   const lastGeolocRef = useRef<CachedLocation | null>(null);
@@ -97,7 +111,7 @@ export default function MapSearchInput({
     lastGeolocRef.current = null; // Clear stable geoloc ref on input clear
     shouldSuggestRef.current = true; // Allow search suggestions again once cleared
     onResult(null); // Notify parent to clear origin/destination coordinate markers
-  }, [onResult]);
+  }, [onResult, setValue]);
 
   // Handle browser GPS geocoding lookup with intersecting uncertainty circles
   const handleUseCurrentLocation = useCallback(() => {
@@ -155,7 +169,7 @@ export default function MapSearchInput({
         }
       );
     }
-  }, [onResult, combobox]);
+  }, [onResult, combobox, setValue]);
 
   // Handle option selection
   const handleSelect = useCallback(async (optionValue: string) => {
@@ -191,7 +205,7 @@ export default function MapSearchInput({
     } finally {
       setLoading(false);
     }
-  }, [suggestions, searchBox, onResult, combobox, handleUseCurrentLocation]);
+  }, [suggestions, searchBox, onResult, combobox, handleUseCurrentLocation, setValue]);
 
   // Prepend the "Use Current Location" option to your suggestions list
   const options = [

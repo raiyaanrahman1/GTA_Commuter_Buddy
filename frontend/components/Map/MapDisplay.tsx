@@ -11,10 +11,14 @@ import { LoadingOverlay, Loader, Text } from '@mantine/core';
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
 
-export default function MapDisplay() {
+interface MapDisplayProps {
+  demoMode?: boolean;
+}
+
+export default function MapDisplay({ demoMode = false }: MapDisplayProps) {
   const mapRef = useRef<MapRef>(null);
 
-  const { viewState, setViewState, routeState, routeActions } = useMapState(mapRef);
+  const { viewState, setViewState, routeState, routeActions } = useMapState(mapRef, demoMode);
 
   return (
     <div className="relative w-full h-full">
@@ -23,6 +27,7 @@ export default function MapDisplay() {
         mapInstance={routeState.mapInstance}
         routeState={routeState}
         routeActions={routeActions}
+        demoMode={demoMode}
       />
 
       <Map

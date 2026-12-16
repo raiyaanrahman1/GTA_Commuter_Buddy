@@ -14,14 +14,18 @@ import { useMapEventHandlers } from './useMapEventHandlers';
 import { getSafeLabelPositions, getCurrentDttm, getNextDemoDeparture } from '../utils/routeUtils';
 import { getMapTheme } from '../utils/mapTheme';
 import {
-  DEMO_MODE,
+  DEMO_ORIGIN_LABEL,
+  DEMO_DESTINATION_LABEL,
   DEMO_ORIGIN_COORDS,
   DEMO_DESTINATION_COORDS,
   DEMO_BUDGET_DOLLARS
 } from '../utils/demoConfig';
 import type { RouteState, RouteActions } from '../types';
 
-export const useMapState = (mapRef: React.RefObject<MapRef | null>) => {
+export const useMapState = (
+  mapRef: React.RefObject<MapRef | null>,
+  demoMode: boolean = false
+) => {
   // 1. Core Map States (Single Source of Truth)
   const [mapInstance, setMapInstance] = useState<mapboxgl.Map | undefined>(undefined);
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
@@ -31,18 +35,24 @@ export const useMapState = (mapRef: React.RefObject<MapRef | null>) => {
   const isDark = computedColorScheme === 'dark';
   const { mapStyle, loadingOverlayColor } = getMapTheme(isDark);
   const [origin, setOrigin] = useState<[number, number] | null>(
-    DEMO_MODE ? DEMO_ORIGIN_COORDS : null
+    demoMode ? DEMO_ORIGIN_COORDS : null
   );
   const [destination, setDestination] = useState<[number, number] | null>(
-    DEMO_MODE ? DEMO_DESTINATION_COORDS : null
+    demoMode ? DEMO_DESTINATION_COORDS : null
+  );
+  const [originLabel, setOriginLabel] = useState<string>(
+    demoMode ? DEMO_ORIGIN_LABEL : ''
+  );
+  const [destinationLabel, setDestinationLabel] = useState<string>(
+    demoMode ? DEMO_DESTINATION_LABEL : ''
   );
   const [routeData, setRouteData] = useState<FeatureCollection<Geometry> | null>(null);
   const [routeMetadata, setRouteMetadata] = useState<string | null>(null);
   const [maxTollCost, setMaxTollCost] = useState(200.0);
-  const [budget, setBudget] = useState<number>(DEMO_MODE ? DEMO_BUDGET_DOLLARS : 0);
-  const [depTimeOption, setDepTimeOption] = useState(DEMO_MODE ? 'Depart At' : 'Leave Now');
+  const [budget, setBudget] = useState<number>(demoMode ? DEMO_BUDGET_DOLLARS : 0);
+  const [depTimeOption, setDepTimeOption] = useState(demoMode ? 'Depart At' : 'Leave Now');
   const [departureDttm, setDepartureDttm] = useState<string>(() =>
-    DEMO_MODE ? getNextDemoDeparture() : getCurrentDttm()
+    demoMode ? getNextDemoDeparture() : getCurrentDttm()
   );
   const [selectedRouteIndex, setSelectedRouteIndex] = useState<number | null>(null);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -66,7 +76,7 @@ export const useMapState = (mapRef: React.RefObject<MapRef | null>) => {
     flyToCoords,
     originInputProximity,
     destinationInputProximity
-  } = useMapView(mapRef, origin, destination, DEMO_MODE);
+  } = useMapView(mapRef, origin, destination, demoMode);
 
   // 4. Delegate directions API Fetching
   const {
@@ -126,13 +136,13 @@ export const useMapState = (mapRef: React.RefObject<MapRef | null>) => {
 
   const onMapLoad = useCallback(() => {
     baseOnMapLoad();
-    if (!DEMO_MODE || hasTriggeredDemoRef.current) return;
+    if (!demoMode || hasTriggeredDemoRef.current) return;
     hasTriggeredDemoRef.current = true;
     if (origin && destination) {
       fitMapBounds(origin, destination);
       queueFetchDirections(origin, destination, departureDttm, budget, 0);
     }
-  }, [baseOnMapLoad, origin, destination, departureDttm, budget, fitMapBounds, queueFetchDirections]);
+  }, [baseOnMapLoad, demoMode, origin, destination, departureDttm, budget, fitMapBounds, queueFetchDirections]);
 
   // Project and disperse route label positions
   const labelPositions = useMemo(() => {
@@ -147,6 +157,8 @@ export const useMapState = (mapRef: React.RefObject<MapRef | null>) => {
   const routeState: RouteState = {
     origin,
     destination,
+    originLabel,
+    destinationLabel,
     routeData,
     routeMetadata,
     maxTollCost,
@@ -173,6 +185,8 @@ export const useMapState = (mapRef: React.RefObject<MapRef | null>) => {
   const routeActions: RouteActions = {
     setOrigin,
     setDestination,
+    setOriginLabel,
+    setDestinationLabel,
     setDepTimeOption,
     setSelectedRouteIndex,
     toggleMobileExpanded,

@@ -15,14 +15,18 @@ interface RoutingOptionsProps {
   mapInstance: mapboxgl.Map | undefined;
   routeState: RouteState;
   routeActions: RouteActions;
+  demoMode?: boolean;
 }
 
 const RoutingOptionsCard = ({
   mapInstance,
   routeState,
-  routeActions
+  routeActions,
+  demoMode = false
 }: RoutingOptionsProps) => {
   const {
+    originLabel,
+    destinationLabel,
     originInputProximity,
     destinationInputProximity,
     departureDttm,
@@ -37,6 +41,8 @@ const RoutingOptionsCard = ({
   } = routeState;
 
   const {
+    setOriginLabel,
+    setDestinationLabel,
     handleOriginResult,
     handleDestinationResult,
     handleDepartureChange,
@@ -73,8 +79,13 @@ const RoutingOptionsCard = ({
           mapInstance={mapInstance}
           originProximity={originInputProximity}
           destinationProximity={destinationInputProximity}
+          originLabel={originLabel}
+          destinationLabel={destinationLabel}
+          onOriginLabelChange={setOriginLabel}
+          onDestinationLabelChange={setDestinationLabel}
           onOriginResult={handleOriginResult}
           onDestinationResult={handleDestinationResult}
+          demoMode={demoMode}
         />
 
         {/* Departure Time Config */}
