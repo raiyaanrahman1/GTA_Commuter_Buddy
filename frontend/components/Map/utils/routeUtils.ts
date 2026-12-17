@@ -287,3 +287,18 @@ export const shouldCommitDepartureDraft = (
   if (!committedDate) return true;
   return draftDate.getTime() !== committedDate.getTime();
 };
+
+export const resolveRouteSelectionIndex = (
+  features: Feature[],
+  preferredIndex: number | null
+): number => {
+  if (
+    preferredIndex !== null &&
+    preferredIndex >= 0 &&
+    preferredIndex < features.length
+  ) {
+    return preferredIndex;
+  }
+  const bestIdx = features.findIndex((f) => f.properties?.route_type === 'best');
+  return bestIdx !== -1 ? bestIdx : 0;
+};

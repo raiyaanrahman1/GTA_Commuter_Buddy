@@ -8,17 +8,28 @@ import RoutingOptionsCard from './RoutingOptionsCard';
 import { useMapState } from './hooks/useMapState';
 import { RouteLabels } from './RouteLabels';
 import { LoadingOverlay, Loader, Text } from '@mantine/core';
+import type { ParsedRouteQuery } from './types';
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
 
 interface MapDisplayProps {
   demoMode?: boolean;
+  initialQueryState?: ParsedRouteQuery;
+  syncUrl?: boolean;
 }
 
-export default function MapDisplay({ demoMode = false }: MapDisplayProps) {
+export default function MapDisplay({
+  demoMode = false,
+  initialQueryState,
+  syncUrl = false
+}: MapDisplayProps) {
   const mapRef = useRef<MapRef>(null);
 
-  const { viewState, setViewState, routeState, routeActions } = useMapState(mapRef, demoMode);
+  const { viewState, setViewState, routeState, routeActions } = useMapState(mapRef, {
+    demoMode,
+    initialQueryState,
+    syncUrl
+  });
 
   return (
     <div className="relative w-full h-full">

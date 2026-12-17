@@ -14,6 +14,29 @@ export interface CachedLocation {
   accuracy: number;
 }
 
+export type DepTimeOption = 'Leave Now' | 'Depart At';
+
+export interface RouteQueryState {
+  origin: [number, number] | null;
+  destination: [number, number] | null;
+  originLabel: string;
+  destinationLabel: string;
+  budget: number;
+  depTimeOption: DepTimeOption;
+  departureDttm: string | null;
+  selectedRoute: number | null;
+  demo: boolean;
+}
+
+export interface ParsedRouteQuery extends RouteQueryState {
+  hasTripParams: boolean;
+}
+
+export type RouteQueryInput =
+  | string
+  | URLSearchParams
+  | Record<string, string | string[] | undefined>;
+
 export interface RouteState {
   origin: [number, number] | null;
   destination: [number, number] | null;

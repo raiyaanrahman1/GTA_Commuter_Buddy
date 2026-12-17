@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { useIdle } from '@mantine/hooks';
 import { getCurrentDttm } from '../utils/routeUtils';
 
@@ -9,16 +9,22 @@ export const useDepartureRefresh = (
   handleDepartureChange: (newDttm: string, delay: number, message?: string | null) => void
 ) => {
   const isIdle = useIdle(LeaveNowRefreshInterval, { initialState: false });
+  const isInitialMountRef = useRef(true);
 
   const onRefreshDeparture = useEffectEvent((newDttm: string) => {
     handleDepartureChange(newDttm, 0, 'Getting you the latest results...');
   });
 
   useEffect(() => {
+    const isInitialMount = isInitialMountRef.current;
+    isInitialMountRef.current = false;
+
     if (depTimeOption !== 'Leave Now' || isIdle) return;
 
-    const curDttm = getCurrentDttm();
-    onRefreshDeparture(curDttm);
+    if (!isInitialMount) {
+      const curDttm = getCurrentDttm();
+      onRefreshDeparture(curDttm);
+    }
 
     const intervalId = setInterval(() => {
       const refreshedDttm = getCurrentDttm();

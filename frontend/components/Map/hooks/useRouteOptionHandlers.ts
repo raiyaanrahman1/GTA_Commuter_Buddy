@@ -1,5 +1,7 @@
 import { useCallback, useEffect } from 'react';
+import type { RefObject } from 'react';
 import type { FeatureCollection, Geometry } from 'geojson';
+import { resolveRouteSelectionIndex } from '../utils/routeUtils';
 
 interface OptionsDeps {
   origin: [number, number] | null;
@@ -11,6 +13,7 @@ interface OptionsDeps {
   departureDttm: string;
   setDepartureDttm: (dttm: string) => void;
   setSelectedRouteIndex: (idx: number | null) => void;
+  pendingSelectedRouteRef?: RefObject<number | null>;
   routeData: FeatureCollection<Geometry> | null;
   fitMapBounds: (start: [number, number], end: [number, number]) => void;
   flyToCoords: (coords: [number, number]) => void;
@@ -36,6 +39,7 @@ export const useRouteOptionHandlers = ({
   departureDttm,
   setDepartureDttm,
   setSelectedRouteIndex,
+  pendingSelectedRouteRef,
   routeData,
   fitMapBounds,
   flyToCoords,
@@ -44,12 +48,16 @@ export const useRouteOptionHandlers = ({
   // Synchronize selection state to select the 'best' route by default when data loads
   useEffect(() => {
     if (routeData) {
-      const bestIdx = routeData.features.findIndex(f => f.properties?.route_type === 'best');
-      setSelectedRouteIndex(bestIdx !== -1 ? bestIdx : 0);
+      const pendingIdx = pendingSelectedRouteRef?.current ?? null;
+      if (pendingSelectedRouteRef) {
+        pendingSelectedRouteRef.current = null;
+      }
+
+      setSelectedRouteIndex(resolveRouteSelectionIndex(routeData.features, pendingIdx));
     } else {
       setSelectedRouteIndex(null);
     }
-  }, [routeData, setSelectedRouteIndex]);
+  }, [routeData, setSelectedRouteIndex, pendingSelectedRouteRef]);
 
   const handleOriginResult = useCallback((coords: [number, number] | null) => {
     setOrigin(coords);

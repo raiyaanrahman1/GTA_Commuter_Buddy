@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {
   getNextDemoDeparture,
   parseDepartureDate,
-  shouldCommitDepartureDraft
+  shouldCommitDepartureDraft,
+  resolveRouteSelectionIndex
 } from './routeUtils.ts';
 
 describe('getNextDemoDeparture', () => {
@@ -118,5 +119,23 @@ describe('shouldCommitDepartureDraft', () => {
     const d3 = new Date('2026-12-22T13:05:00.000Z');
     assert.equal(shouldCommitDepartureDraft(d1, d2), false);
     assert.equal(shouldCommitDepartureDraft(d1, d3), true);
+  });
+});
+
+describe('resolveRouteSelectionIndex', () => {
+  const features = [
+    { type: 'Feature', geometry: { type: 'LineString', coordinates: [] }, properties: { route_type: 'potential' } },
+    { type: 'Feature', geometry: { type: 'LineString', coordinates: [] }, properties: { route_type: 'best' } }
+  ];
+
+  it('returns preferredIndex when in bounds (including 0)', () => {
+    assert.equal(resolveRouteSelectionIndex(features, 0), 0);
+    assert.equal(resolveRouteSelectionIndex(features, 1), 1);
+  });
+
+  it('falls back to the best route when preferredIndex is null or out of bounds', () => {
+    assert.equal(resolveRouteSelectionIndex(features, null), 1);
+    assert.equal(resolveRouteSelectionIndex(features, 5), 1);
+    assert.equal(resolveRouteSelectionIndex(features, -1), 1);
   });
 });
