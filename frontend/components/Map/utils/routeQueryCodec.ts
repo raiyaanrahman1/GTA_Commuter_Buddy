@@ -185,9 +185,30 @@ export const encodeRouteQuery = (input: TripQueryInput): string => {
   return params.toString();
 };
 
+export interface FullScreenNavigatorUrlOptions {
+  isUntouchedDemo: boolean;
+  trip: TripQueryInput;
+  pathname?: string;
+}
+
 export const buildNavigatorUrl = (input: TripQueryInput, pathname: string = '/navigator'): string => {
   const query = encodeRouteQuery(input);
   return query ? `${pathname}?${query}` : pathname;
+};
+
+/**
+ * Builds the Full Screen handoff URL: preserves Demo Mode (?demo=true) while demo inputs
+ * are untouched, otherwise encodes the current trip inputs (or bare /navigator when cleared).
+ */
+export const buildFullScreenNavigatorUrl = ({
+  isUntouchedDemo,
+  trip,
+  pathname = '/navigator'
+}: FullScreenNavigatorUrlOptions): string => {
+  if (isUntouchedDemo) {
+    return `${pathname}?demo=true`;
+  }
+  return buildNavigatorUrl(trip, pathname);
 };
 
 export const resolveTripQuery = (source: QueryInputSource): ResolvedTripQuery => {

@@ -4,7 +4,8 @@ import {
   encodeRouteQuery,
   parseRouteQuery,
   resolveTripQuery,
-  buildNavigatorUrl
+  buildNavigatorUrl,
+  buildFullScreenNavigatorUrl
 } from './routeQueryCodec.ts';
 
 describe('routeQueryCodec: encodeRouteQuery & parseRouteQuery', () => {
@@ -199,5 +200,80 @@ describe('routeQueryCodec: resolveTripQuery', () => {
     assert.equal(resolved.originLabel, 'Hamilton');
     assert.equal(resolved.budget, 0);
     assert.equal(resolved.depTimeOption, 'Leave Now');
+  });
+});
+
+describe('routeQueryCodec: buildFullScreenNavigatorUrl', () => {
+  const demoTrip = {
+    origin: [-79.6441, 43.589],
+    destination: [-79.3832, 43.6532],
+    originLabel: 'Square One Shopping Centre',
+    destinationLabel: 'Union Station',
+    budget: 15,
+    depTimeOption: 'Depart At',
+    departureDttm: '2026-12-22T13:00:00.000Z'
+  };
+
+  it('returns /navigator?demo=true when Demo Mode is untouched', () => {
+    const url = buildFullScreenNavigatorUrl({
+      isUntouchedDemo: true,
+      trip: demoTrip
+    });
+
+    assert.equal(url, '/navigator?demo=true');
+  });
+
+  it('returns query-encoded /navigator URL when trip options were modified (including partial inputs)', () => {
+    const url = buildFullScreenNavigatorUrl({
+      isUntouchedDemo: false,
+      trip: {
+        ...demoTrip,
+        destination: null,
+        destinationLabel: '',
+        budget: 20
+      }
+    });
+
+    assert.equal(
+      url,
+      '/navigator?origin=-79.6441%2C43.589&originLabel=Square+One+Shopping+Centre&budget=20&depTimeOption=Depart+At&departureDttm=2026-12-22T13%3A00%3A00.000Z'
+    );
+  });
+
+  it('returns bare /navigator when cleared and left empty', () => {
+    const url = buildFullScreenNavigatorUrl({
+      isUntouchedDemo: false,
+      trip: {
+        origin: null,
+        destination: null,
+        originLabel: '',
+        destinationLabel: '',
+        budget: 0,
+        depTimeOption: 'Leave Now',
+        departureDttm: null
+      }
+    });
+
+    assert.equal(url, '/navigator');
+  });
+
+  it('returns query-encoded /navigator URL when new inputs are entered after Clear', () => {
+    const url = buildFullScreenNavigatorUrl({
+      isUntouchedDemo: false,
+      trip: {
+        origin: [-79.87, 43.25],
+        destination: null,
+        originLabel: 'Hamilton',
+        destinationLabel: '',
+        budget: 0,
+        depTimeOption: 'Leave Now',
+        departureDttm: null
+      }
+    });
+
+    assert.equal(
+      url,
+      '/navigator?origin=-79.87%2C43.25&originLabel=Hamilton&budget=0&depTimeOption=Leave+Now'
+    );
   });
 });

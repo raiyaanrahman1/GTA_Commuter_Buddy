@@ -35,6 +35,7 @@ interface OptionsDeps {
     onDispatch?: () => void
   ) => void;
   onTripFetchDispatch?: (payload: DispatchedTripPayload) => void;
+  onTripOptionEdit?: () => void;
 }
 
 export type handleDepartureChangeType = (
@@ -60,7 +61,8 @@ export const useRouteOptionHandlers = ({
   fitMapBounds,
   flyToCoords,
   queueFetchDirections,
-  onTripFetchDispatch
+  onTripFetchDispatch,
+  onTripOptionEdit
 }: OptionsDeps) => {
   // Synchronize selection state to select the 'best' route by default when data loads
   useEffect(() => {
@@ -97,6 +99,7 @@ export const useRouteOptionHandlers = ({
   );
 
   const handleOriginResult = useCallback((coords: [number, number] | null) => {
+    onTripOptionEdit?.();
     setOrigin(coords);
     if (coords && destination) {
       fitMapBounds(coords, destination);
@@ -104,9 +107,10 @@ export const useRouteOptionHandlers = ({
     } else if (coords) {
       flyToCoords(coords);
     }
-  }, [destination, departureDttm, depTimeOption, budget, fitMapBounds, flyToCoords, queueUserFetch, setOrigin]);
+  }, [destination, departureDttm, depTimeOption, budget, fitMapBounds, flyToCoords, onTripOptionEdit, queueUserFetch, setOrigin]);
 
   const handleDestinationResult = useCallback((coords: [number, number] | null) => {
+    onTripOptionEdit?.();
     setDestination(coords);
     if (origin && coords) {
       fitMapBounds(origin, coords);
@@ -114,7 +118,7 @@ export const useRouteOptionHandlers = ({
     } else if (coords) {
       flyToCoords(coords);
     }
-  }, [origin, departureDttm, depTimeOption, budget, fitMapBounds, flyToCoords, queueUserFetch, setDestination]);
+  }, [origin, departureDttm, depTimeOption, budget, fitMapBounds, flyToCoords, onTripOptionEdit, queueUserFetch, setDestination]);
 
   const handleDepartureChange: handleDepartureChangeType = useCallback((
     newDttm,
@@ -122,6 +126,9 @@ export const useRouteOptionHandlers = ({
     message = null,
     shouldSyncUrl = true
   ) => {
+    if (shouldSyncUrl) {
+      onTripOptionEdit?.();
+    }
     setDepartureDttm(newDttm);
     if (origin && destination) {
       queueUserFetch(
@@ -131,9 +138,10 @@ export const useRouteOptionHandlers = ({
         shouldSyncUrl
       );
     }
-  }, [origin, destination, budget, depTimeOption, queueUserFetch, setDepartureDttm]);
+  }, [origin, destination, budget, depTimeOption, onTripOptionEdit, queueUserFetch, setDepartureDttm]);
 
   const handleDepTimeOptionChange = useCallback((newOption: string) => {
+    onTripOptionEdit?.();
     setDepTimeOption(newOption);
     if (newOption === 'Leave Now') {
       const curDttm = getCurrentDttm();
@@ -146,9 +154,10 @@ export const useRouteOptionHandlers = ({
         );
       }
     }
-  }, [origin, destination, budget, setDepTimeOption, setDepartureDttm, queueUserFetch]);
+  }, [origin, destination, budget, onTripOptionEdit, setDepTimeOption, setDepartureDttm, queueUserFetch]);
 
   const handleBudgetChange = useCallback((newBudget: number) => {
+    onTripOptionEdit?.();
     setBudget(newBudget);
     if (origin && destination) {
       queueUserFetch(
@@ -156,7 +165,7 @@ export const useRouteOptionHandlers = ({
         800
       );
     }
-  }, [origin, destination, departureDttm, depTimeOption, queueUserFetch, setBudget]);
+  }, [origin, destination, departureDttm, depTimeOption, onTripOptionEdit, queueUserFetch, setBudget]);
 
   return {
     handleOriginResult,

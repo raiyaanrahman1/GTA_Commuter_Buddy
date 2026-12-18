@@ -15,7 +15,11 @@ import { useNavigatorUrlSync } from './useNavigatorUrlSync';
 import { useElementVisibility } from './useElementVisibility';
 import { getSafeLabelPositions, getCurrentDttm, getNextDemoDeparture } from '../utils/routeUtils';
 import { getMapTheme } from '../utils/mapTheme';
-import { buildNavigatorUrl, type ResolvedTripQuery, type TripQueryInput } from '../utils/routeQueryCodec';
+import {
+  buildFullScreenNavigatorUrl,
+  type ResolvedTripQuery,
+  type TripQueryInput
+} from '../utils/routeQueryCodec';
 import {
   DEMO_ORIGIN_LABEL,
   DEMO_DESTINATION_LABEL,
@@ -105,6 +109,7 @@ export const useMapState = (
   const [mapInstance, setMapInstance] = useState<mapboxgl.Map | undefined>(undefined);
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
   const [clearCount, setClearCount] = useState(0);
+  const [isUntouchedDemo, setIsUntouchedDemo] = useState<boolean>(initialValues.isDemo);
   const computedColorScheme = useComputedColorScheme('dark', {
     getInitialValueInEffect: true,
   });
@@ -224,6 +229,7 @@ export const useMapState = (
       setDepartureDttm(nextDepartureDttm);
       setSelectedRouteIndex(null);
       setFetchError(null);
+      setIsUntouchedDemo(values.isDemo);
       setClearCount((prev) => prev + 1);
 
       return nextDepartureDttm;
@@ -283,6 +289,10 @@ export const useMapState = (
     [queueFetchDirections]
   );
 
+  const markTripModified = useCallback(() => {
+    setIsUntouchedDemo(false);
+  }, []);
+
   // 6. Delegate Options Form handlers
   const {
     handleOriginResult,
@@ -306,7 +316,8 @@ export const useMapState = (
     fitMapBounds,
     flyToCoords,
     queueFetchDirections: queueUserFetchDirections,
-    onTripFetchDispatch: syncUrl ? handleTripFetchDispatch : undefined
+    onTripFetchDispatch: syncUrl ? handleTripFetchDispatch : undefined,
+    onTripOptionEdit: markTripModified
   });
 
   // 7. Delegate departure time auto-refresh timing
@@ -353,16 +364,28 @@ export const useMapState = (
   }, [applyTripValues, pushClearToHistory]);
 
   const fullScreenHref = useMemo(() => {
-    return buildNavigatorUrl({
-      origin,
-      destination,
-      originLabel,
-      destinationLabel,
-      budget,
-      depTimeOption,
-      departureDttm
+    return buildFullScreenNavigatorUrl({
+      isUntouchedDemo,
+      trip: {
+        origin,
+        destination,
+        originLabel,
+        destinationLabel,
+        budget,
+        depTimeOption,
+        departureDttm
+      }
     });
-  }, [origin, destination, originLabel, destinationLabel, budget, depTimeOption, departureDttm]);
+  }, [
+    isUntouchedDemo,
+    origin,
+    destination,
+    originLabel,
+    destinationLabel,
+    budget,
+    depTimeOption,
+    departureDttm
+  ]);
 
   const routeState: RouteState = {
     origin,
