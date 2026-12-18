@@ -7,18 +7,30 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import RoutingOptionsCard from './RoutingOptionsCard';
 import { useMapState } from './hooks/useMapState';
 import { RouteLabels } from './RouteLabels';
+import type { ResolvedTripQuery } from './utils/routeQueryCodec';
 import { LoadingOverlay, Loader, Text } from '@mantine/core';
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
 
 interface MapDisplayProps {
   demoMode?: boolean;
+  initialQuery?: ResolvedTripQuery;
+  syncUrl?: boolean;
 }
 
-export default function MapDisplay({ demoMode = false }: MapDisplayProps) {
+export default function MapDisplay({
+  demoMode = false,
+  initialQuery,
+  syncUrl = false
+}: MapDisplayProps) {
   const mapRef = useRef<MapRef>(null);
+  const effectiveDemoMode = initialQuery ? initialQuery.demoMode : demoMode;
 
-  const { viewState, setViewState, routeState, routeActions } = useMapState(mapRef, demoMode);
+  const { viewState, setViewState, routeState, routeActions } = useMapState(mapRef, {
+    demoMode: effectiveDemoMode,
+    initialQuery,
+    syncUrl
+  });
 
   return (
     <div className="relative w-full h-full">
@@ -27,7 +39,7 @@ export default function MapDisplay({ demoMode = false }: MapDisplayProps) {
         mapInstance={routeState.mapInstance}
         routeState={routeState}
         routeActions={routeActions}
-        demoMode={demoMode}
+        demoMode={effectiveDemoMode}
       />
 
       <Map

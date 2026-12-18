@@ -181,7 +181,8 @@ export const useRouteFetch = ({
     depTime: string,
     budVal: number,
     delay: number,
-    message: string | null = null
+    message: string | null = null,
+    onDispatch?: () => void
   ) => {
     clearFetchQueue();
     setFetchError(null);
@@ -189,6 +190,7 @@ export const useRouteFetch = ({
     startLoading();
 
     debounceTimeoutRef.current = setTimeout(async () => {
+      onDispatch?.();
       pendingRequests.current += 1;
       await fetchDirections(start, end, depTime, budVal);
       pendingRequests.current -= 1;

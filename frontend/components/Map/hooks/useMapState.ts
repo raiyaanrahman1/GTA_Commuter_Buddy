@@ -6,13 +6,15 @@ import type mapboxgl from 'mapbox-gl';
 import { useMapLoading } from './useMapLoading';
 import { useMapView } from './useMapView';
 import { useRouteFetch } from './useRouteFetch';
-import { useRouteOptionHandlers } from './useRouteOptionHandlers';
+import { useRouteOptionHandlers, type DispatchedTripPayload } from './useRouteOptionHandlers';
 import { useRouteAnimation } from './useRouteAnimation';
 import { useDepartureRefresh } from './useDepartureRefresh';
 import { useRouteLayerStyles } from './useRouteLayerStyles';
 import { useMapEventHandlers } from './useMapEventHandlers';
+import { useNavigatorUrlSync } from './useNavigatorUrlSync';
 import { getSafeLabelPositions, getCurrentDttm, getNextDemoDeparture } from '../utils/routeUtils';
 import { getMapTheme } from '../utils/mapTheme';
+import type { ResolvedTripQuery, TripQueryInput } from '../utils/routeQueryCodec';
 import {
   DEMO_ORIGIN_LABEL,
   DEMO_DESTINATION_LABEL,
@@ -26,10 +28,68 @@ const DEFAULT_MAX_TOLL_COST = 200.0;
 const DEFAULT_BUDGET = 0;
 const DEFAULT_DEP_TIME_OPTION = 'Leave Now';
 
+interface InitialTripValues extends TripQueryInput {
+  isDemo: boolean;
+}
+
+const DEMO_TRIP_VALUES: InitialTripValues = {
+  isDemo: true,
+  origin: DEMO_ORIGIN_COORDS,
+  destination: DEMO_DESTINATION_COORDS,
+  originLabel: DEMO_ORIGIN_LABEL,
+  destinationLabel: DEMO_DESTINATION_LABEL,
+  budget: DEMO_BUDGET_DOLLARS,
+  depTimeOption: 'Depart At',
+  departureDttm: null
+};
+
+const EMPTY_TRIP_VALUES: InitialTripValues = {
+  isDemo: false,
+  origin: null,
+  destination: null,
+  originLabel: '',
+  destinationLabel: '',
+  budget: DEFAULT_BUDGET,
+  depTimeOption: DEFAULT_DEP_TIME_OPTION,
+  departureDttm: null
+};
+
+const resolveInitialTripValues = (
+  demoMode: boolean,
+  initialQuery?: ResolvedTripQuery
+): InitialTripValues => {
+  if (initialQuery) {
+    if (initialQuery.mode === 'demo') {
+      return DEMO_TRIP_VALUES;
+    }
+    return {
+      isDemo: false,
+      origin: initialQuery.origin,
+      destination: initialQuery.destination,
+      originLabel: initialQuery.originLabel,
+      destinationLabel: initialQuery.destinationLabel,
+      budget: initialQuery.budget,
+      depTimeOption: initialQuery.depTimeOption,
+      departureDttm: initialQuery.departureDttm
+    };
+  }
+
+  return demoMode ? DEMO_TRIP_VALUES : EMPTY_TRIP_VALUES;
+};
+
+export interface UseMapStateOptions {
+  demoMode?: boolean;
+  initialQuery?: ResolvedTripQuery;
+  syncUrl?: boolean;
+}
+
 export const useMapState = (
   mapRef: React.RefObject<MapRef | null>,
-  demoMode: boolean = false
+  options: UseMapStateOptions = {}
 ) => {
+  const { demoMode = false, initialQuery, syncUrl = false } = options;
+  const initialValues = resolveInitialTripValues(demoMode, initialQuery);
+
   // 1. Core Map States (Single Source of Truth)
   const [mapInstance, setMapInstance] = useState<mapboxgl.Map | undefined>(undefined);
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
@@ -39,28 +99,36 @@ export const useMapState = (
   });
   const isDark = computedColorScheme === 'dark';
   const { mapStyle, loadingOverlayColor } = getMapTheme(isDark);
-  const [origin, setOrigin] = useState<[number, number] | null>(
-    demoMode ? DEMO_ORIGIN_COORDS : null
-  );
-  const [destination, setDestination] = useState<[number, number] | null>(
-    demoMode ? DEMO_DESTINATION_COORDS : null
-  );
-  const [originLabel, setOriginLabel] = useState<string>(
-    demoMode ? DEMO_ORIGIN_LABEL : ''
-  );
-  const [destinationLabel, setDestinationLabel] = useState<string>(
-    demoMode ? DEMO_DESTINATION_LABEL : ''
-  );
+  const [origin, setOrigin] = useState<[number, number] | null>(initialValues.origin);
+  const [destination, setDestination] = useState<[number, number] | null>(initialValues.destination);
+  const [originLabel, setOriginLabelState] = useState<string>(initialValues.originLabel);
+  const [destinationLabel, setDestinationLabelState] = useState<string>(initialValues.destinationLabel);
+  const originLabelRef = useRef<string>(initialValues.originLabel);
+  const destinationLabelRef = useRef<string>(initialValues.destinationLabel);
   const [routeData, setRouteData] = useState<FeatureCollection<Geometry> | null>(null);
   const [routeMetadata, setRouteMetadata] = useState<string | null>(null);
   const [maxTollCost, setMaxTollCost] = useState(DEFAULT_MAX_TOLL_COST);
-  const [budget, setBudget] = useState<number>(demoMode ? DEMO_BUDGET_DOLLARS : DEFAULT_BUDGET);
-  const [depTimeOption, setDepTimeOption] = useState(demoMode ? 'Depart At' : DEFAULT_DEP_TIME_OPTION);
-  const [departureDttm, setDepartureDttm] = useState<string>(() =>
-    demoMode ? getNextDemoDeparture() : getCurrentDttm()
-  );
+  const [budget, setBudget] = useState<number>(initialValues.budget);
+  const [depTimeOption, setDepTimeOptionState] = useState<string>(initialValues.depTimeOption);
+  const [departureDttm, setDepartureDttm] = useState<string>(() => {
+    if (initialValues.isDemo) return getNextDemoDeparture();
+    return initialValues.departureDttm ?? getCurrentDttm();
+  });
   const [selectedRouteIndex, setSelectedRouteIndex] = useState<number | null>(null);
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const [skipGeolocation] = useState<boolean>(
+    initialValues.isDemo || initialValues.origin !== null || initialValues.destination !== null
+  );
+
+  const setOriginLabel = useCallback((label: string) => {
+    originLabelRef.current = label;
+    setOriginLabelState(label);
+  }, []);
+
+  const setDestinationLabel = useCallback((label: string) => {
+    destinationLabelRef.current = label;
+    setDestinationLabelState(label);
+  }, []);
 
   // 2. Delegate Loading Overlay State
   const {
@@ -81,7 +149,7 @@ export const useMapState = (
     flyToCoords,
     originInputProximity,
     destinationInputProximity
-  } = useMapView(mapRef, origin, destination, demoMode);
+  } = useMapView(mapRef, origin, destination, skipGeolocation);
 
   // 4. Delegate directions API Fetching
   const {
@@ -98,11 +166,118 @@ export const useMapState = (
     setFetchError
   });
 
-  // 5. Delegate Options Form handlers
+  // Track whether initial mount fetch/centering has already run
+  const hasTriggeredInitialLoadRef = useRef(false);
+
+  const syncViewportAndFetch = useCallback(
+    (
+      nextOrigin: [number, number] | null,
+      nextDestination: [number, number] | null,
+      nextDepartureDttm: string,
+      nextBudget: number
+    ) => {
+      if (nextOrigin && nextDestination) {
+        fitMapBounds(nextOrigin, nextDestination);
+        queueFetchDirections(nextOrigin, nextDestination, nextDepartureDttm, nextBudget, 0);
+      } else if (nextOrigin) {
+        flyToCoords(nextOrigin);
+      } else if (nextDestination) {
+        flyToCoords(nextDestination);
+      }
+    },
+    [fitMapBounds, flyToCoords, queueFetchDirections]
+  );
+
+  const applyTripValues = useCallback(
+    (values: InitialTripValues): string => {
+      hasTriggeredInitialLoadRef.current = true;
+      clearFetchQueue();
+      stopLoading();
+
+      const nextDepartureDttm = values.isDemo
+        ? getNextDemoDeparture()
+        : (values.departureDttm ?? getCurrentDttm());
+
+      originLabelRef.current = values.originLabel;
+      destinationLabelRef.current = values.destinationLabel;
+
+      setOrigin(values.origin);
+      setDestination(values.destination);
+      setOriginLabelState(values.originLabel);
+      setDestinationLabelState(values.destinationLabel);
+      setRouteData(null);
+      setRouteMetadata(null);
+      setMaxTollCost(DEFAULT_MAX_TOLL_COST);
+      setBudget(values.budget);
+      setDepTimeOptionState(values.depTimeOption);
+      setDepartureDttm(nextDepartureDttm);
+      setSelectedRouteIndex(null);
+      setFetchError(null);
+      setClearCount((prev) => prev + 1);
+
+      return nextDepartureDttm;
+    },
+    [clearFetchQueue, stopLoading]
+  );
+
+  // 5. Delegate Navigator URL pushState & popstate History Sync
+  const handlePopState = useCallback(
+    (resolved: ResolvedTripQuery) => {
+      const nextValues = resolveInitialTripValues(false, resolved);
+      const nextDepartureDttm = applyTripValues(nextValues);
+      syncViewportAndFetch(
+        nextValues.origin,
+        nextValues.destination,
+        nextDepartureDttm,
+        nextValues.budget
+      );
+    },
+    [applyTripValues, syncViewportAndFetch]
+  );
+
+  const { pushTripToHistory, pushClearToHistory } = useNavigatorUrlSync({
+    enabled: syncUrl,
+    onPopState: handlePopState
+  });
+
+  const handleTripFetchDispatch = useCallback(
+    (payload: DispatchedTripPayload) => {
+      pushTripToHistory({
+        origin: payload.origin,
+        destination: payload.destination,
+        originLabel: originLabelRef.current,
+        destinationLabel: destinationLabelRef.current,
+        budget: payload.budget,
+        depTimeOption: payload.depTimeOption,
+        departureDttm: payload.departureDttm
+      });
+    },
+    [pushTripToHistory]
+  );
+
+  // Prevent a late onMapLoad from cancelling a user-initiated fetch queued before the map finished loading
+  const queueUserFetchDirections = useCallback(
+    (
+      start: [number, number],
+      end: [number, number],
+      depTime: string,
+      budVal: number,
+      delay: number,
+      message?: string | null,
+      onDispatch?: () => void
+    ) => {
+      hasTriggeredInitialLoadRef.current = true;
+      queueFetchDirections(start, end, depTime, budVal, delay, message, onDispatch);
+    },
+    [queueFetchDirections]
+  );
+
+  // 6. Delegate Options Form handlers
   const {
     handleOriginResult,
     handleDestinationResult,
     handleDepartureChange,
+    handleDepTimeOptionChange,
     handleBudgetChange
   } = useRouteOptionHandlers({
     origin,
@@ -111,43 +286,41 @@ export const useMapState = (
     setDestination,
     budget,
     setBudget,
+    depTimeOption,
+    setDepTimeOption: setDepTimeOptionState,
     departureDttm,
     setDepartureDttm,
     setSelectedRouteIndex,
     routeData,
     fitMapBounds,
     flyToCoords,
-    queueFetchDirections
+    queueFetchDirections: queueUserFetchDirections,
+    onTripFetchDispatch: syncUrl ? handleTripFetchDispatch : undefined
   });
 
-  // 6. Delegate departure time auto-refresh timing
+  // 7. Delegate departure time auto-refresh timing
   useDepartureRefresh(depTimeOption, handleDepartureChange);
 
-  // 7. Delegate route polyline drawing animations
+  // 8. Delegate route polyline drawing animations
   const animatedRouteData = useRouteAnimation(routeData);
 
-  // 8. Delegate route selection line styling definitions
+  // 9. Delegate route selection line styling definitions
   const routeLayerStyles = useRouteLayerStyles(selectedRouteIndex, isDark);
 
-  // 9. Delegate Map Event Handlers
+  // 10. Delegate Map Event Handlers
   const { onMapLoad: baseOnMapLoad, onMapClick } = useMapEventHandlers({
     mapRef,
     setMapInstance,
     setSelectedRouteIndex
   });
 
-  // 10. Frame bounds and fetch the Demo Route once the map finishes loading
-  const hasTriggeredDemoRef = useRef(false);
-
+  // 11. Frame bounds and fetch initial Demo or URL-hydrated Geo Route once the map finishes loading
   const onMapLoad = useCallback(() => {
     baseOnMapLoad();
-    if (!demoMode || hasTriggeredDemoRef.current) return;
-    hasTriggeredDemoRef.current = true;
-    if (origin && destination) {
-      fitMapBounds(origin, destination);
-      queueFetchDirections(origin, destination, departureDttm, budget, 0);
-    }
-  }, [baseOnMapLoad, demoMode, origin, destination, departureDttm, budget, fitMapBounds, queueFetchDirections]);
+    if (hasTriggeredInitialLoadRef.current) return;
+    hasTriggeredInitialLoadRef.current = true;
+    syncViewportAndFetch(origin, destination, departureDttm, budget);
+  }, [baseOnMapLoad, origin, destination, departureDttm, budget, syncViewportAndFetch]);
 
   // Project and disperse route label positions
   const labelPositions = useMemo(() => {
@@ -160,23 +333,9 @@ export const useMapState = (
   }, []);
 
   const clearTrip = useCallback(() => {
-    hasTriggeredDemoRef.current = true;
-    clearFetchQueue();
-    stopLoading();
-    setOrigin(null);
-    setDestination(null);
-    setOriginLabel('');
-    setDestinationLabel('');
-    setRouteData(null);
-    setRouteMetadata(null);
-    setMaxTollCost(DEFAULT_MAX_TOLL_COST);
-    setBudget(DEFAULT_BUDGET);
-    setDepTimeOption(DEFAULT_DEP_TIME_OPTION);
-    setDepartureDttm(getCurrentDttm());
-    setSelectedRouteIndex(null);
-    setFetchError(null);
-    setClearCount((prev) => prev + 1);
-  }, [clearFetchQueue, stopLoading]);
+    applyTripValues(EMPTY_TRIP_VALUES);
+    pushClearToHistory();
+  }, [applyTripValues, pushClearToHistory]);
 
   const routeState: RouteState = {
     origin,
@@ -212,7 +371,7 @@ export const useMapState = (
     setDestination,
     setOriginLabel,
     setDestinationLabel,
-    setDepTimeOption,
+    setDepTimeOption: handleDepTimeOptionChange,
     setSelectedRouteIndex,
     toggleMobileExpanded,
     handleOriginResult,

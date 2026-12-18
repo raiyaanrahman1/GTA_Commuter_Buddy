@@ -54,7 +54,7 @@ export interface RouteActions {
   toggleMobileExpanded: () => void;
   handleOriginResult: (coords: [number, number] | null) => void;
   handleDestinationResult: (coords: [number, number] | null) => void;
-  handleDepartureChange: (newDttm: string, delay: number, message?: string | null) => void;
+  handleDepartureChange: (newDttm: string, delay: number, message?: string | null, shouldSyncUrl?: boolean) => void;
   handleBudgetChange: (newBudget: number) => void;
   clearFetchQueue: () => void;
   clearTrip: () => void;
