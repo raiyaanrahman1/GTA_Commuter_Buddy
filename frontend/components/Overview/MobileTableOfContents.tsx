@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { IconChevronDown, IconList } from '@tabler/icons-react';
 import type { OverviewSectionItem } from './overviewSections';
+import { TableOfContentsLinks } from './TableOfContentsLinks';
 
 interface MobileTableOfContentsProps {
   sections: readonly OverviewSectionItem[];
@@ -71,37 +72,15 @@ export function MobileTableOfContents({
             aria-label="Page sections"
             className="border-t border-edge/80 py-2"
           >
-            <ul className="space-y-1">
-              {sections.map((section) => {
-                const isActive = section.id === activeSectionId;
-                return (
-                  <li key={section.id}>
-                    <a
-                      href={`#${section.id}`}
-                      aria-current={isActive ? 'location' : undefined}
-                      onClick={(event) => {
-                        event.preventDefault();
-                        setIsOpen(false);
-                        onSelectSection(section.id);
-                      }}
-                      className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
-                        isActive
-                          ? 'bg-brand-soft font-medium text-brand-text hover:text-accent-text'
-                          : 'text-ink-muted hover:bg-surface-elevated hover:text-accent-text'
-                      }`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`h-4 w-0.5 shrink-0 rounded-full ${
-                          isActive ? 'bg-brand' : 'bg-transparent'
-                        }`}
-                      />
-                      <span>{section.label}</span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
+            <TableOfContentsLinks
+              sections={sections}
+              activeSectionId={activeSectionId}
+              linkPaddingClassName="px-3 py-2"
+              onSelectSection={(id) => {
+                setIsOpen(false);
+                onSelectSection(id);
+              }}
+            />
           </nav>
         )}
       </div>

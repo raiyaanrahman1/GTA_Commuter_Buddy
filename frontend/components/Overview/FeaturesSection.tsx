@@ -2,7 +2,11 @@ import { IconClock, IconCoin, IconMapPin, IconRoute } from '@tabler/icons-react'
 import { OVERVIEW_FEATURES, type FeatureIconName } from './overviewSections';
 import { ScrollReveal } from './ScrollReveal';
 
-function FeatureIcon({ icon }: { icon: FeatureIconName }) {
+interface FeatureIconProps {
+  icon: FeatureIconName;
+}
+
+function FeatureIcon({ icon }: FeatureIconProps) {
   switch (icon) {
     case 'coin':
       return <IconCoin size={20} stroke={1.9} aria-hidden="true" />;

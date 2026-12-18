@@ -2,14 +2,18 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
+export interface UseActiveSectionResult<T extends string> {
+  activeSectionId: T;
+  jumpToSection: (id: T) => void;
+}
+
 /**
  * Tracks which section ID is currently active in the viewport using IntersectionObserver.
  * Falls back to the first section on initial render and handles top/bottom scroll boundaries.
  */
-export function useActiveSection<T extends string>(sectionIds: readonly T[]): {
-  activeSectionId: T;
-  jumpToSection: (id: T) => void;
-} {
+export function useActiveSection<T extends string>(
+  sectionIds: readonly T[],
+): UseActiveSectionResult<T> {
   const [activeSectionId, setActiveSectionId] = useState<T>(sectionIds[0]);
 
   useEffect(() => {
@@ -23,26 +27,28 @@ export function useActiveSection<T extends string>(sectionIds: readonly T[]): {
 
     const visibleRatios = new Map<string, number>();
 
-    const pickActiveSection = () => {
-      // At the very top of the page, always highlight the first section.
+    const applyScrollBoundary = (): boolean => {
       if (window.scrollY <= 24) {
         setActiveSectionId(sectionIds[0]);
-        return;
+        return true;
       }
 
-      // Near the bottom of the page, highlight the last section if it's at all visible.
       const scrolledToBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
       if (scrolledToBottom) {
         const lastId = sectionIds[sectionIds.length - 1];
         if ((visibleRatios.get(lastId) ?? 0) > 0) {
           setActiveSectionId(lastId);
-          return;
+          return true;
         }
       }
 
-      // Otherwise pick the first section in document order that is currently intersecting
-      // the upper-middle band of the viewport, or the one with highest intersection ratio.
+      return false;
+    };
+
+    const pickActiveSection = () => {
+      if (applyScrollBoundary()) return;
+
       let bestId: T | null = null;
       let bestRatio = 0;
 
@@ -77,17 +83,7 @@ export function useActiveSection<T extends string>(sectionIds: readonly T[]): {
     }
 
     const handleScrollBoundary = () => {
-      if (window.scrollY <= 24) {
-        setActiveSectionId(sectionIds[0]);
-      } else if (
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 24
-      ) {
-        const lastId = sectionIds[sectionIds.length - 1];
-        if ((visibleRatios.get(lastId) ?? 0) > 0) {
-          setActiveSectionId(lastId);
-        }
-      }
+      applyScrollBoundary();
     };
 
     window.addEventListener('scroll', handleScrollBoundary, { passive: true });
