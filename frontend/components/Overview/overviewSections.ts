@@ -1,8 +1,3 @@
-export interface OverviewSectionItem {
-  id: 'overview' | 'the-problem' | 'how-it-works' | 'features';
-  label: string;
-}
-
 export interface HowItWorksStep {
   stepNumber: number;
   title: string;
@@ -17,13 +12,6 @@ export interface OverviewFeatureItem {
   icon: FeatureIconName;
   accent: 'brand' | 'accent';
 }
-
-export const OVERVIEW_SECTIONS: readonly OverviewSectionItem[] = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'the-problem', label: 'The Problem' },
-  { id: 'how-it-works', label: 'How It Works' },
-  { id: 'features', label: 'Features' },
-] as const;
 
 export const HOW_IT_WORKS_STEPS: readonly HowItWorksStep[] = [
   {

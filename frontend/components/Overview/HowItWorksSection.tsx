@@ -5,9 +5,7 @@ export function HowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      tabIndex={-1}
       aria-labelledby="how-it-works-heading"
-      className="scroll-mt-32 focus:outline-none lg:scroll-mt-24"
     >
       <ScrollReveal>
         <div className="mb-6">

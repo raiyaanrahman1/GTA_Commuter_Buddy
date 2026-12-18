@@ -23,9 +23,7 @@ export function FeaturesSection() {
   return (
     <section
       id="features"
-      tabIndex={-1}
       aria-labelledby="features-heading"
-      className="scroll-mt-32 focus:outline-none lg:scroll-mt-24"
     >
       <ScrollReveal>
         <div className="mb-6">

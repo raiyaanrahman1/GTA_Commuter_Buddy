@@ -5,9 +5,7 @@ export function ProblemSection() {
   return (
     <section
       id="the-problem"
-      tabIndex={-1}
       aria-labelledby="the-problem-heading"
-      className="scroll-mt-32 focus:outline-none lg:scroll-mt-24"
     >
       <ScrollReveal>
         <div className="rounded-2xl border border-edge bg-surface p-6 shadow-xs transition-colors sm:p-8">
