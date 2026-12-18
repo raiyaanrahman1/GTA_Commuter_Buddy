@@ -5,7 +5,6 @@ export interface FlowVisual {
   height: number;
   label?: string;
   caption: string;
-  badgeText?: string;
 }
 
 export interface TechnicalFlowStep {
@@ -38,7 +37,6 @@ export const PRELOADED_STARTUP_VISUALS: readonly FlowVisual[] = [
     height: 1592,
     label: 'Before — Raw OSMnx Road Network',
     caption: 'Dense initial OpenStreetMap street graph extracted for the Greater Toronto Area.',
-    badgeText: 'Under-the-hood graph visualization (not actual UI)',
   },
   {
     src: '/preloaded_graph.jpg',
@@ -48,7 +46,6 @@ export const PRELOADED_STARTUP_VISUALS: readonly FlowVisual[] = [
     label: 'After — Pre-loaded GTA & 407 Toll Graphs',
     caption:
       'Filtered GTA Graph (major intersections) and 407 Toll Graph (interchanges indexed by reference distance) cached in memory on startup.',
-    badgeText: 'Under-the-hood graph visualization (not actual UI)',
   },
 ] as const;
 
@@ -65,7 +62,6 @@ export const TECHNICAL_FLOW_STEPS: readonly TechnicalFlowStep[] = [
       height: 1092,
       caption:
         'Candidate route polylines projected onto nearby 407 Toll Graph interchanges and GTA Graph nodes.',
-      badgeText: 'Under-the-hood graph visualization (not actual UI)',
     },
   },
   {
@@ -80,7 +76,6 @@ export const TECHNICAL_FLOW_STEPS: readonly TechnicalFlowStep[] = [
       height: 1094,
       caption:
         'Thinned toll interchanges (≥ 5 km spacing) linked to adjacent non-toll corridor nodes.',
-      badgeText: 'Under-the-hood graph visualization (not actual UI)',
     },
   },
   {
@@ -101,7 +96,6 @@ export const TECHNICAL_FLOW_STEPS: readonly TechnicalFlowStep[] = [
       height: 1236,
       caption:
         'Official 407 ETR light-vehicle rate schedule used to price each highway segment accurately.',
-      badgeText: 'Under-the-hood graph visualization (not actual UI)',
     },
   },
   {
@@ -116,7 +110,6 @@ export const TECHNICAL_FLOW_STEPS: readonly TechnicalFlowStep[] = [
       height: 1032,
       caption:
         'Optimal combination of 407 ETR entrances, exits, and toll-free roads under budget.',
-      badgeText: 'Under-the-hood graph visualization (not actual UI)',
     },
   },
 ] as const;

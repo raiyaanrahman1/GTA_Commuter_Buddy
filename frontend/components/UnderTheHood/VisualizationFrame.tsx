@@ -16,8 +16,6 @@ export function VisualizationFrame({
   visual,
   sizes = '(max-width: 768px) 100vw, 896px',
 }: VisualizationFrameProps) {
-  const badgeText = visual.badgeText ?? 'Under-the-hood graph visualization (not actual UI)';
-
   return (
     <figure className="overflow-hidden rounded-xl border border-edge bg-surface shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-edge bg-surface-elevated px-3.5 py-2.5">
@@ -28,7 +26,7 @@ export function VisualizationFrame({
         )}
         <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-text">
           <IconChartDots3 size={14} stroke={2} aria-hidden="true" />
-          {badgeText}
+          Under-the-hood graph visualization (not actual UI)
         </span>
       </div>
 
