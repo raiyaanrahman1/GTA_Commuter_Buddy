@@ -7,8 +7,9 @@ export function OverviewHero() {
   return (
     <section
       id="overview"
+      tabIndex={-1}
       aria-labelledby="overview-hero-heading"
-      className="flex w-full flex-col items-center text-center"
+      className="flex w-full scroll-mt-32 flex-col items-center text-center focus:outline-none lg:scroll-mt-24"
     >
       <div className="mx-auto max-w-3xl">
         <h1
