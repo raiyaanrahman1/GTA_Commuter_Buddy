@@ -1,23 +1,20 @@
 import type { Metadata } from 'next';
+import { ArchitectureIntroSection } from '@/components/UnderTheHood/ArchitectureIntroSection';
+import { EngineeringFeaturesSection } from '@/components/UnderTheHood/EngineeringFeaturesSection';
+import { TechnicalFlowSection } from '@/components/UnderTheHood/TechnicalFlowSection';
 
 export const metadata: Metadata = {
   title: 'Under the Hood | GTA CommuterBuddy',
   description:
-    'Technical architecture and 5-step routing pipeline behind GTA CommuterBuddy.',
+    'Technical architecture, v1 scope, 5-step routing pipeline, and engineering features behind GTA CommuterBuddy.',
 };
 
 export default function UnderTheHoodPage() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-6 py-16">
-      <section className="rounded-2xl border border-edge bg-surface p-10 shadow-sm">
-        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          Under the Hood
-        </h1>
-        <p className="mt-4 max-w-2xl text-base text-ink-muted">
-          Explore how GTA CommuterBuddy combines pre-loaded OpenStreetMap road networks, live HERE
-          API traffic data, official 407 ETR rate tables, and Constrained Dijkstra&apos;s Algorithm.
-        </p>
-      </section>
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col space-y-16 px-4 py-12 sm:space-y-20 sm:px-6 sm:py-16">
+      <ArchitectureIntroSection />
+      <TechnicalFlowSection />
+      <EngineeringFeaturesSection />
     </main>
   );
 }
