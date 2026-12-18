@@ -42,6 +42,7 @@ export interface RouteState {
   routeLayerStyles: LayerProps;
   labelPositions: LabelPosition[];
   fetchError: string | null;
+  fullScreenHref: string;
 }
 
 export interface RouteActions {

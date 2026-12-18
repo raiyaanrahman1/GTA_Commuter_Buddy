@@ -57,9 +57,9 @@ const RoutingOptionsCard = ({
 
   return (
     <div
-      className={`absolute top-3 left-3 z-20 flex flex-col gap-2 bg-surface/90 backdrop-blur-md border border-edge rounded-xl shadow-lg text-ink transition-all sm:top-5 sm:left-5 sm:right-auto sm:w-[350px] sm:p-3 sm:max-h-[calc(100dvh-var(--navbar-height)-2.5rem)] sm:overflow-y-auto ${
+      className={`absolute top-3 left-3 z-20 flex flex-col gap-2 bg-surface/90 backdrop-blur-md border border-edge rounded-xl shadow-lg text-ink transition-all sm:top-5 sm:left-5 sm:right-auto sm:w-[350px] sm:p-3 sm:max-h-[calc(100%-2.5rem)] sm:overflow-y-auto ${
         isMobileExpanded
-          ? 'right-3 p-3 max-h-[calc(100dvh-var(--navbar-height)-1.5rem)] overflow-y-auto'
+          ? 'right-3 p-3 max-h-[calc(100%-1.5rem)] overflow-y-auto'
           : 'w-fit max-w-[calc(100%-1.5rem)] p-1.5'
       }`}
     >

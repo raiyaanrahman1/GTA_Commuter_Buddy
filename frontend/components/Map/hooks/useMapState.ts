@@ -12,9 +12,10 @@ import { useDepartureRefresh } from './useDepartureRefresh';
 import { useRouteLayerStyles } from './useRouteLayerStyles';
 import { useMapEventHandlers } from './useMapEventHandlers';
 import { useNavigatorUrlSync } from './useNavigatorUrlSync';
+import { useElementVisibility } from './useElementVisibility';
 import { getSafeLabelPositions, getCurrentDttm, getNextDemoDeparture } from '../utils/routeUtils';
 import { getMapTheme } from '../utils/mapTheme';
-import type { ResolvedTripQuery, TripQueryInput } from '../utils/routeQueryCodec';
+import { buildNavigatorUrl, type ResolvedTripQuery, type TripQueryInput } from '../utils/routeQueryCodec';
 import {
   DEMO_ORIGIN_LABEL,
   DEMO_DESTINATION_LABEL,
@@ -81,13 +82,23 @@ export interface UseMapStateOptions {
   demoMode?: boolean;
   initialQuery?: ResolvedTripQuery;
   syncUrl?: boolean;
+  containerRef?: React.RefObject<HTMLElement | null>;
+  gateAnimationUntilVisible?: boolean;
 }
 
 export const useMapState = (
   mapRef: React.RefObject<MapRef | null>,
   options: UseMapStateOptions = {}
 ) => {
-  const { demoMode = false, initialQuery, syncUrl = false } = options;
+  const {
+    demoMode = false,
+    initialQuery,
+    syncUrl = false,
+    containerRef,
+    gateAnimationUntilVisible = false
+  } = options;
+  const fallbackContainerRef = useRef<HTMLElement | null>(null);
+  const effectiveContainerRef = containerRef ?? fallbackContainerRef;
   const initialValues = resolveInitialTripValues(demoMode, initialQuery);
 
   // 1. Core Map States (Single Source of Truth)
@@ -301,8 +312,12 @@ export const useMapState = (
   // 7. Delegate departure time auto-refresh timing
   useDepartureRefresh(depTimeOption, handleDepartureChange);
 
-  // 8. Delegate route polyline drawing animations
-  const animatedRouteData = useRouteAnimation(routeData);
+  // 8. Delegate route polyline drawing animations (optionally gated on viewport visibility)
+  const isAnimationEnabled = useElementVisibility(
+    effectiveContainerRef,
+    gateAnimationUntilVisible
+  );
+  const animatedRouteData = useRouteAnimation(routeData, isAnimationEnabled);
 
   // 9. Delegate route selection line styling definitions
   const routeLayerStyles = useRouteLayerStyles(selectedRouteIndex, isDark);
@@ -337,6 +352,18 @@ export const useMapState = (
     pushClearToHistory();
   }, [applyTripValues, pushClearToHistory]);
 
+  const fullScreenHref = useMemo(() => {
+    return buildNavigatorUrl({
+      origin,
+      destination,
+      originLabel,
+      destinationLabel,
+      budget,
+      depTimeOption,
+      departureDttm
+    });
+  }, [origin, destination, originLabel, destinationLabel, budget, depTimeOption, departureDttm]);
+
   const routeState: RouteState = {
     origin,
     destination,
@@ -363,7 +390,8 @@ export const useMapState = (
     animatedRouteData,
     routeLayerStyles,
     labelPositions,
-    fetchError
+    fetchError,
+    fullScreenHref
   };
 
   const routeActions: RouteActions = {

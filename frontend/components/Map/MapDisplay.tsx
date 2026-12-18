@@ -5,6 +5,7 @@ import type { MapRef } from 'react-map-gl/mapbox';
 import Map, { Marker, Source, Layer } from 'react-map-gl/mapbox';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import RoutingOptionsCard from './RoutingOptionsCard';
+import { FullScreenOverlayButton } from './FullScreenOverlayButton';
 import { useMapState } from './hooks/useMapState';
 import { RouteLabels } from './RouteLabels';
 import type { ResolvedTripQuery } from './utils/routeQueryCodec';
@@ -16,24 +17,31 @@ interface MapDisplayProps {
   demoMode?: boolean;
   initialQuery?: ResolvedTripQuery;
   syncUrl?: boolean;
+  gateAnimationUntilVisible?: boolean;
+  showFullScreenButton?: boolean;
 }
 
 export default function MapDisplay({
   demoMode = false,
   initialQuery,
-  syncUrl = false
+  syncUrl = false,
+  gateAnimationUntilVisible = false,
+  showFullScreenButton = false
 }: MapDisplayProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapRef>(null);
   const effectiveDemoMode = initialQuery ? initialQuery.demoMode : demoMode;
 
   const { viewState, setViewState, routeState, routeActions } = useMapState(mapRef, {
     demoMode: effectiveDemoMode,
     initialQuery,
-    syncUrl
+    syncUrl,
+    containerRef,
+    gateAnimationUntilVisible
   });
 
   return (
-    <div className="relative w-full h-full">
+    <div ref={containerRef} className="relative w-full h-full">
       {/* Search overlay with two boxes */}
       <RoutingOptionsCard
         mapInstance={routeState.mapInstance}
@@ -41,6 +49,8 @@ export default function MapDisplay({
         routeActions={routeActions}
         demoMode={effectiveDemoMode}
       />
+
+      {showFullScreenButton && <FullScreenOverlayButton href={routeState.fullScreenHref} />}
 
       <Map
         {...viewState}

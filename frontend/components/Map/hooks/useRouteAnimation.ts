@@ -1,7 +1,10 @@
 import { useEffect, useState, useRef } from 'react';
 import type { FeatureCollection, Geometry, Feature } from 'geojson';
 
-export const useRouteAnimation = (routeData: FeatureCollection<Geometry> | null) => {
+export const useRouteAnimation = (
+  routeData: FeatureCollection<Geometry> | null,
+  isAnimationEnabled: boolean = true
+) => {
   const [animatedRouteData, setAnimatedRouteData] = useState<FeatureCollection<Geometry> | null>(null);
   const animationFrameRef = useRef<number | null>(null);
 
@@ -19,6 +22,26 @@ export const useRouteAnimation = (routeData: FeatureCollection<Geometry> | null)
     // Cancel any active animation loops
     if (animationFrameRef.current) {
       cancelAnimationFrame(animationFrameRef.current);
+    }
+
+    if (!isAnimationEnabled) {
+      return;
+    }
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      animationFrameRef.current = requestAnimationFrame(() => {
+        setAnimatedRouteData(routeData);
+      });
+      return () => {
+        if (animationFrameRef.current) {
+          cancelAnimationFrame(animationFrameRef.current);
+        }
+      };
     }
 
     const duration = 4000; // Animation duration in milliseconds
@@ -80,7 +103,7 @@ export const useRouteAnimation = (routeData: FeatureCollection<Geometry> | null)
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [routeData]);
+  }, [routeData, isAnimationEnabled]);
 
   return animatedRouteData;
 };
