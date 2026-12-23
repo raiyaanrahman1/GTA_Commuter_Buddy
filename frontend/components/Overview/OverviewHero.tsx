@@ -10,7 +10,7 @@ export function OverviewHero() {
       aria-labelledby="overview-hero-heading"
       className="flex w-full flex-col items-center text-center"
     >
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto flex min-h-[calc(66dvh-var(--navbar-height)-3rem)] max-w-3xl flex-col items-center justify-center sm:min-h-[calc(66dvh-var(--navbar-height)-4rem)]">
         <h1
           id="overview-hero-heading"
           className="text-4xl font-bold tracking-tight text-ink sm:text-5xl"

@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { Drawer } from '@mantine/core';
-import { IconBrandGithub, IconNavigation } from '@tabler/icons-react';
+import { IconBrandGithub } from '@tabler/icons-react';
+import { BrandLogo } from './BrandLogo';
 import { GITHUB_REPO_URL, isNavLinkActive, NAV_LINKS } from './navLinks';
 
 interface MobileNavDrawerProps {
@@ -18,14 +19,7 @@ export function MobileNavDrawer({ opened, onClose, pathname }: MobileNavDrawerPr
       onClose={onClose}
       position="right"
       size="280px"
-      title={
-        <div className="flex items-center gap-2 font-semibold text-ink">
-          <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-brand text-white">
-            <IconNavigation size={16} stroke={2} aria-hidden="true" />
-          </span>
-          <span>GTA CommuterBuddy</span>
-        </div>
-      }
+      title={<BrandLogo size="sm" />}
       classNames={{
         content: 'bg-surface text-ink',
         header: 'bg-surface border-b border-edge',

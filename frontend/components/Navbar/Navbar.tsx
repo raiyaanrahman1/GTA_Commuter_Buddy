@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useDisclosure } from '@mantine/hooks';
-import { IconBrandGithub, IconMenu2, IconNavigation } from '@tabler/icons-react';
+import { IconBrandGithub, IconMenu2 } from '@tabler/icons-react';
+import { BrandLogo } from './BrandLogo';
 import { GITHUB_REPO_URL, isNavLinkActive, NAV_LINKS } from './navLinks';
 import { ThemeToggleButton } from './ThemeToggleButton';
 import { MobileNavDrawer } from './MobileNavDrawer';
@@ -13,18 +14,15 @@ export function Navbar() {
   const [drawerOpened, { open: openDrawer, close: closeDrawer }] = useDisclosure(false);
 
   return (
-    <header className="sticky top-0 z-50 h-[var(--navbar-height)] shrink-0 border-b border-edge bg-surface/90 shadow-xs backdrop-blur-md dark:shadow-none">
+    <header className="sticky top-0 z-50 h-[var(--navbar-height)] shrink-0 border-b border-edge bg-surface/90 shadow-xs backdrop-blur-md dark:border-slate-600/60 dark:bg-surface-elevated/95 dark:shadow-md dark:shadow-black/40">
       <div className="mx-auto grid h-full max-w-7xl grid-cols-2 items-center px-4 sm:px-6 md:grid-cols-3">
         {/* Left: Brand logo */}
         <div className="flex items-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 font-semibold tracking-tight text-ink transition-opacity hover:opacity-85"
+            className="inline-flex items-center transition-opacity hover:opacity-85"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white shadow-sm">
-              <IconNavigation size={18} stroke={2} aria-hidden="true" />
-            </span>
-            <span className="text-base sm:text-lg whitespace-nowrap">GTA CommuterBuddy</span>
+            <BrandLogo />
           </Link>
         </div>
 

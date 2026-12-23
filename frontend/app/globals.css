@@ -26,8 +26,9 @@
   --accent-text: #0f766e;
   --accent-soft: rgba(15, 118, 110, 0.1);
 
-  --radial-top-left: rgba(21, 70, 160, 0.08);
-  --radial-top-right: rgba(15, 118, 110, 0.07);
+  --radial-top-left: rgba(21, 70, 160, 0.16);
+  --radial-top-right: rgba(15, 118, 110, 0.13);
+  --grid-dot: rgba(21, 70, 160, 0.14);
 }
 
 :root[data-mantine-color-scheme="light"] {
@@ -56,6 +57,7 @@
 
   --radial-top-left: rgba(37, 99, 235, 0.14);
   --radial-top-right: rgba(20, 184, 166, 0.1);
+  --grid-dot: rgba(148, 163, 184, 0.12);
 }
 
 @theme inline {
@@ -79,6 +81,8 @@ body {
 }
 
 .bg-app-backdrop {
+  position: relative;
+  isolation: isolate;
   background-color: var(--canvas);
   background-image:
     radial-gradient(ellipse 65% 45% at 20% 0%, var(--radial-top-left), transparent 70%),
@@ -86,11 +90,14 @@ body {
   background-repeat: no-repeat;
 }
 
-
-.bg-app-backdrop {
-  background-color: var(--canvas);
-  background-image:
-    radial-gradient(ellipse 65% 45% at 20% 0%, var(--radial-top-left), transparent 70%),
-    radial-gradient(ellipse 55% 40% at 85% 0%, var(--radial-top-right), transparent 70%);
-  background-repeat: no-repeat;
+.bg-app-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 70dvh;
+  pointer-events: none;
+  z-index: -1;
+  background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 20%, transparent 100%);
 }
