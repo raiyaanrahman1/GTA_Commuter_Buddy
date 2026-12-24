@@ -1,0 +1,21 @@
+# Local virtualenvs and Python caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local secrets and OS metadata
+.env
+.env.*
+.DS_Store
+
+# Local runtime artifacts, logs, caches, and offline scripts/data
+routing_engine/logs/
+routing_engine/cache/
+routing_engine/intermediate_results/
+routing_engine/testing/
+routing_engine/ignore/
+routing_engine/written_unused_functions.py
+routing_engine/TODO.md
+routing_engine/*.egg-info/

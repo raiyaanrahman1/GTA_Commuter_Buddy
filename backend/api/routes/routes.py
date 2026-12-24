@@ -30,6 +30,11 @@ def is_route_cached(request: Request) -> bool:
 def is_route_uncached(request: Request) -> bool:
     return not is_route_cached(request)
 
+@router.get("/health")
+@limiter.exempt
+def health_check() -> dict[str, str]:
+    return {"status": "ok"}
+
 @router.post("/route", dependencies=[Depends(check_route_cache)])
 # Expensive limits: only apply on cache misses
 @limiter.limit("1000/month", key_func=global_endpoint_counter, exempt_when=is_route_cached)

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef } from 'react';
 import type { FeatureCollection, Geometry } from 'geojson';
 import { isSameRoute } from '../utils/routeUtils';
 
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
+
 interface FetchDeps {
   setRouteData: (data: FeatureCollection<Geometry> | null) => void;
   setRouteMetadata: (meta: string | null) => void;
@@ -65,7 +67,7 @@ export const useRouteFetch = ({
       console.log(responseBody);
 
       const startTime = performance.now();
-      const response = await fetch('http://localhost:8000/api/route', {
+      const response = await fetch(`${API_BASE_URL}/api/route`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: responseBody,

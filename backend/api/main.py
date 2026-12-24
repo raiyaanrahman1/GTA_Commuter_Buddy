@@ -1,5 +1,6 @@
 import asyncio
 from contextlib import asynccontextmanager
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routing_engine.src.build_user_route_graph import RouteGraphBuilder
@@ -12,8 +13,15 @@ import sys
 from routes.routes import router
 from misc.sliding_ttl_cache import SlidingTTLCache
 from misc.types import RouteState
-from misc.limiter import limiter, custom_rate_limit_handler
+from misc.limiter import limiter, custom_rate_limit_handler, get_redis_url
 from services.demo_route_service import DemoRouteCoordinator
+
+DEFAULT_ALLOWED_ORIGINS = "http://localhost:3000"
+
+def get_allowed_origins() -> list[str]:
+    raw_origins = os.getenv("ALLOWED_ORIGINS") or DEFAULT_ALLOWED_ORIGINS
+    origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+    return origins or [DEFAULT_ALLOWED_ORIGINS]
 
 class StateDict(TypedDict):
     route_builder: RouteGraphBuilder
@@ -63,7 +71,7 @@ def verify_redis_connection(uri: str) -> None:
         sys.exit(1)
 
 def create_app() -> FastAPI:
-    verify_redis_connection("redis://localhost:6379/0")
+    verify_redis_connection(get_redis_url())
     app = FastAPI(
         title="GTA Commuter Buddy API",
         version="1.0.0",
@@ -81,7 +89,7 @@ def create_app() -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:3000"],
+        allow_origins=get_allowed_origins(),
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
