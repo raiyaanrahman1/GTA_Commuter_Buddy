@@ -8,6 +8,18 @@ from unittest.mock import patch
 from routing_engine.src.utils import setup_logger
 
 
+def _partition_handlers(
+    logger: logging.Logger,
+) -> tuple[list[logging.FileHandler], list[logging.StreamHandler]]:
+    file_handlers = [h for h in logger.handlers if isinstance(h, logging.FileHandler)]
+    console_handlers = [
+        h
+        for h in logger.handlers
+        if isinstance(h, logging.StreamHandler) and not isinstance(h, logging.FileHandler)
+    ]
+    return file_handlers, console_handlers
+
+
 class TestSetupLogging(unittest.TestCase):
     def tearDown(self) -> None:
         logger = logging.getLogger(setup_logger.LOGGER_NAME)
@@ -24,12 +36,7 @@ class TestSetupLogging(unittest.TestCase):
             ):
                 logger = setup_logger.setup_logging()
 
-            file_handlers = [h for h in logger.handlers if isinstance(h, logging.FileHandler)]
-            console_handlers = [
-                h
-                for h in logger.handlers
-                if isinstance(h, logging.StreamHandler) and not isinstance(h, logging.FileHandler)
-            ]
+            file_handlers, console_handlers = _partition_handlers(logger)
 
             self.assertEqual(len(file_handlers), 0)
             self.assertEqual(len(console_handlers), 1)
@@ -49,12 +56,7 @@ class TestSetupLogging(unittest.TestCase):
             ):
                 logger = setup_logger.setup_logging()
 
-            file_handlers = [h for h in logger.handlers if isinstance(h, logging.FileHandler)]
-            console_handlers = [
-                h
-                for h in logger.handlers
-                if isinstance(h, logging.StreamHandler) and not isinstance(h, logging.FileHandler)
-            ]
+            file_handlers, console_handlers = _partition_handlers(logger)
 
             self.assertEqual(len(file_handlers), 4)
             self.assertEqual(len(console_handlers), 1)

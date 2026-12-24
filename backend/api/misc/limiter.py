@@ -56,10 +56,10 @@ async def custom_rate_limit_handler(request: Request, exc: RateLimitExceeded) ->
         content={"error": message, "message": message}
     )
 
-def create_limiter(storage_uri: Optional[str] = None) -> Limiter:
+def create_limiter() -> Limiter:
     return Limiter(
         key_func=get_client_ip,
-        storage_uri=storage_uri or get_redis_url(),
+        storage_uri=get_redis_url(),
     )
 
 limiter = create_limiter()

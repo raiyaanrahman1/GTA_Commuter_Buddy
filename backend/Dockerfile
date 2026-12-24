@@ -32,4 +32,4 @@ WORKDIR /app/api
 EXPOSE 8000
 
 # Single uvicorn worker is required to share in-memory Route State and DemoRouteCoordinator
-CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips='*'"]

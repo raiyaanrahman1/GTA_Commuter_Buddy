@@ -2,7 +2,7 @@ import os
 import unittest
 from unittest.mock import MagicMock, patch
 
-from fastapi import Request
+from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 
 
@@ -74,7 +74,7 @@ class TestCreateAppHttpSeam(unittest.TestCase):
 
             cls.main_module = main
 
-    def _build_app(self, env: dict[str, str]) -> tuple[object, MagicMock]:
+    def _build_app(self, env: dict[str, str]) -> tuple[FastAPI, MagicMock]:
         mock_redis_client = MagicMock()
         mock_redis_client.ping.return_value = True
         with patch.dict(os.environ, env, clear=True):
@@ -82,20 +82,23 @@ class TestCreateAppHttpSeam(unittest.TestCase):
                 app = self.main_module.create_app()
         return app, mock_from_url
 
-    def test_health_endpoint_returns_200_ok(self) -> None:
+    def test_health_endpoint_returns_200_ok_and_is_exempt_from_rate_limiting(self) -> None:
+        from misc.limiter import limiter
+
         app, _ = self._build_app({})
-        client = TestClient(app)  # type: ignore[arg-type]
+        client = TestClient(app)
 
         response = client.get("/api/health")
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
+        self.assertIn("routes.routes.health_check", limiter._exempt_routes)
 
     def test_cors_allows_configured_origins_and_denies_unlisted(self) -> None:
         app, _ = self._build_app(
             {"ALLOWED_ORIGINS": "https://commuter.example.com, https://www.commuter.example.com"}
         )
-        client = TestClient(app)  # type: ignore[arg-type]
+        client = TestClient(app)
 
         allowed_resp = client.get(
             "/api/health",
@@ -114,7 +117,7 @@ class TestCreateAppHttpSeam(unittest.TestCase):
 
     def test_cors_defaults_to_localhost_3000(self) -> None:
         app, _ = self._build_app({})
-        client = TestClient(app)  # type: ignore[arg-type]
+        client = TestClient(app)
 
         response = client.get(
             "/api/health",
