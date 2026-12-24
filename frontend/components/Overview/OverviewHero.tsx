@@ -19,7 +19,7 @@ export function OverviewHero() {
         </h1>
 
         <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
-          GTA CommuterBuddy helps Greater Toronto Area drivers find the fastest mix of Highway 407
+          GTA CommuterBuddy helps Greater Toronto Area drivers find a fast mix of Highway 407
           ETR and toll-free roads that fits their exact trip budget—using real-time or scheduled
           traffic.
         </p>
