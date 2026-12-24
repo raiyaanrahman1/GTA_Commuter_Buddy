@@ -1,5 +1,119 @@
+@layer theme, base, mantine, components, utilities;
 @import "tailwindcss";
+@import "@mantine/core/styles.layer.css";
+@import "@mantine/dates/styles.layer.css";
+
+@custom-variant dark (&:where([data-mantine-color-scheme="dark"], [data-mantine-color-scheme="dark"] *));
+
+:root {
+  --navbar-height: 4rem;
+  color-scheme: dark light;
+
+  /* 407 Navy & Warm Paper (Light) */
+  --canvas: #f6f4ef;
+  --surface: #ffffff;
+  --surface-elevated: #fbf9f5;
+  --edge: #e4dfd6;
+  --ink: #17191c;
+  --ink-muted: #525866;
+
+  --brand: #1546a0;
+  --brand-hover: #0f357d;
+  --brand-text: #1546a0;
+  --brand-soft: rgba(21, 70, 160, 0.1);
+
+  --accent: #0f766e;
+  --accent-text: #0f766e;
+  --accent-soft: rgba(15, 118, 110, 0.1);
+
+  --backdrop-tint-left: rgba(21, 70, 160, 0);
+  --backdrop-tint-mid: rgba(21, 70, 160, 0);
+  --backdrop-tint-right: rgba(15, 118, 109, 0);
+  --grid-dot: rgba(21, 70, 160, 0.14);
+}
+
+:root[data-mantine-color-scheme="light"] {
+  color-scheme: light;
+}
+
+:root[data-mantine-color-scheme="dark"] {
+  color-scheme: dark;
+
+  /* Midnight Slate & Brightened 407 Blue / Ontario Teal (Dark) */
+  --canvas: #0b101b;
+  --surface: #131a29;
+  --surface-elevated: #1b2436;
+  --edge: #242e42;
+  --ink: #f1f5f9;
+  --ink-muted: #9aa5b8;
+
+  --brand: #2563eb;
+  --brand-hover: #3b82f6;
+  --brand-text: #7aa7ff;
+  --brand-soft: rgba(59, 130, 246, 0.16);
+
+  --accent: #14b8a6;
+  --accent-text: #2dd4bf;
+  --accent-soft: rgba(20, 184, 166, 0.16);
+
+  --backdrop-tint-left: rgba(37, 100, 235, 0.122);
+  --backdrop-tint-mid: rgba(37, 99, 235, 0.06);
+  --backdrop-tint-right: rgba(20, 184, 165, 0.104);
+  --grid-dot: rgba(148, 163, 184, 0.12);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-text: var(--brand-text);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+}
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+.bg-app-backdrop {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--canvas);
+}
+
+.bg-app-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 85dvh;
+  pointer-events: none;
+  z-index: -2;
+  background-image: linear-gradient(90deg,
+      var(--backdrop-tint-left) 0%,
+      var(--backdrop-tint-mid) 50%,
+      var(--backdrop-tint-right) 100%);
+  mask-image: linear-gradient(180deg,
+      #000 0%,
+      rgba(0, 0, 0, 0.5) 35%,
+      rgba(0, 0, 0, 0.15) 68%,
+      transparent 100%);
+}
+
+.bg-app-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 70dvh;
+  pointer-events: none;
+  z-index: -1;
+  background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 20%, transparent 100%);
 }

@@ -19,7 +19,8 @@ Frontend:
 ## Documentation
 - For general code writing guidance and conventions, see `docs/general-code-conventions.md`
 - For frontend-specific code conventions, see `docs/frontend-conventions.md`
-- For backend-specific code conventions, see `docs/frontend-conventions.md`
+- For a detailed breakdown of the frontend architecture, and a detailed explanation of how to manage state and hooks in the application, see `docs/frontend-architecture.md`
+- For backend-specific code conventions, see `docs/backend-conventions.md`
 - For a detailed breakdown of the backend architecture, see `docs/backend-architecture.md`
 - For a detailed breakdown of the routing engine, see `routing-engine-technical-flow.md`
 

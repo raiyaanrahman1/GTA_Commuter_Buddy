@@ -24,11 +24,19 @@ export const useRouteFetch = ({
   setFetchError
 }: FetchDeps) => {
   const debounceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const requestIdRef = useRef(0);
   const pendingRequests = useRef(0);
 
   const clearFetchQueue = useCallback(() => {
     if (debounceTimeoutRef.current) {
       clearTimeout(debounceTimeoutRef.current);
+      debounceTimeoutRef.current = null;
+    }
+    requestIdRef.current += 1;
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
     }
   }, []);
 
@@ -38,6 +46,13 @@ export const useRouteFetch = ({
     depTime: string,
     budVal: number
   ) => {
+    const requestId = ++requestIdRef.current;
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     try {
       setFetchError(null); // Reset error state prior to fetching
       console.log('Fetching directions from custom backend...');
@@ -53,7 +68,8 @@ export const useRouteFetch = ({
       const response = await fetch('http://localhost:8000/api/route', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: responseBody
+        body: responseBody,
+        signal: controller.signal
       });
       
       // Handle non-200 responses
@@ -86,6 +102,11 @@ export const useRouteFetch = ({
         metadata,
         toll_cost
       }: ResponseType = await response.json();
+
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+
       const endTime = performance.now();
       const durationInSeconds = (endTime - startTime) / 1000;
 
@@ -138,15 +159,21 @@ export const useRouteFetch = ({
       setRouteData({ ...filteredData, features: enrichedFeatures });
       setRouteMetadata(metadata);
       setMaxTollCost(roundedTollCost);
-      clearFetchQueue();
     } catch (error) {
+      if (requestId !== requestIdRef.current || (error instanceof DOMException && error.name === 'AbortError')) {
+        return;
+      }
       console.error('Backend fetch error:', error);
       const message = error instanceof Error ? error.message : 'An unexpected network error occurred.';
       setFetchError(message);
       setRouteData(null); // Clear stale map route visuals on error
       setRouteMetadata(null);
+    } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
     }
-  }, [clearFetchQueue, setBudget, setRouteData, setRouteMetadata, setMaxTollCost, setFetchError]);
+  }, [setBudget, setRouteData, setRouteMetadata, setMaxTollCost, setFetchError]);
 
   const queueFetchDirections = useCallback((
     start: [number, number],
@@ -154,7 +181,8 @@ export const useRouteFetch = ({
     depTime: string,
     budVal: number,
     delay: number,
-    message: string | null = null
+    message: string | null = null,
+    onDispatch?: () => void
   ) => {
     clearFetchQueue();
     setFetchError(null);
@@ -162,6 +190,7 @@ export const useRouteFetch = ({
     startLoading();
 
     debounceTimeoutRef.current = setTimeout(async () => {
+      onDispatch?.();
       pendingRequests.current += 1;
       await fetchDirections(start, end, depTime, budVal);
       pendingRequests.current -= 1;
@@ -175,6 +204,9 @@ export const useRouteFetch = ({
     return () => {
       if (debounceTimeoutRef.current) {
         clearTimeout(debounceTimeoutRef.current);
+      }
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
       }
     };
   }, []);

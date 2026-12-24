@@ -8,6 +8,7 @@
 2. Logic & State Extraction
 
 - Isolate Stateful Logic: Keep UI components focused on rendering. Place complex useState groupings, useEffect lifecycles, timers/polling, and multi-step event handlers into custom hooks (e.g., useRouteRefresh).
+- See `docs/frontend-architecture.md` for a detailed explanation on how to separate stateful logic into custom hooks.
 - Separate Pure Functions & Data: Write standalone helpers, data transformers, TypeScript interfaces, and API fetch calls in dedicated /utils, /types, and /services modules rather than inside .tsx files.
 
 3. Scalable Prop Sharing (Avoid Prop Drilling)

@@ -15,6 +15,8 @@ interface MapSearchInputProps {
   proximity: [number, number];
   placeholder: string;
   initialValue?: string;
+  value?: string;
+  onValueChange?: (value: string) => void;
   onResult: (coords: [number, number] | null) => void;
 }
 
@@ -23,9 +25,21 @@ export default function MapSearchInput({
   proximity,
   placeholder,
   initialValue = '',
+  value: controlledValue,
+  onValueChange,
   onResult
 }: MapSearchInputProps) {
-  const [value, setValue] = useState(initialValue);
+  const [internalValue, setInternalValue] = useState(initialValue);
+  const value = controlledValue !== undefined ? controlledValue : internalValue;
+  const setValue = useCallback(
+    (newVal: string) => {
+      if (controlledValue === undefined) {
+        setInternalValue(newVal);
+      }
+      onValueChange?.(newVal);
+    },
+    [controlledValue, onValueChange]
+  );
   const [suggestions, setSuggestions] = useState<SearchBoxSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   
@@ -33,7 +47,7 @@ export default function MapSearchInput({
   const [debouncedQuery] = useDebouncedValue(value, 300);
 
   // A stable flag to control whether suggest requests are allowed
-  const shouldSuggestRef = useRef(!initialValue);
+  const shouldSuggestRef = useRef(!(controlledValue ?? initialValue));
 
   // Store both coordinates and certainty radius to calculate circle intersections
   const lastGeolocRef = useRef<CachedLocation | null>(null);
@@ -97,7 +111,7 @@ export default function MapSearchInput({
     lastGeolocRef.current = null; // Clear stable geoloc ref on input clear
     shouldSuggestRef.current = true; // Allow search suggestions again once cleared
     onResult(null); // Notify parent to clear origin/destination coordinate markers
-  }, [onResult]);
+  }, [onResult, setValue]);
 
   // Handle browser GPS geocoding lookup with intersecting uncertainty circles
   const handleUseCurrentLocation = useCallback(() => {
@@ -155,7 +169,7 @@ export default function MapSearchInput({
         }
       );
     }
-  }, [onResult, combobox]);
+  }, [onResult, combobox, setValue]);
 
   // Handle option selection
   const handleSelect = useCallback(async (optionValue: string) => {
@@ -191,19 +205,19 @@ export default function MapSearchInput({
     } finally {
       setLoading(false);
     }
-  }, [suggestions, searchBox, onResult, combobox, handleUseCurrentLocation]);
+  }, [suggestions, searchBox, onResult, combobox, handleUseCurrentLocation, setValue]);
 
   // Prepend the "Use Current Location" option to your suggestions list
   const options = [
     <Combobox.Option value="current_location" key="current_location">
-      <div className="flex items-center gap-2 text-xs py-1 text-blue-600 hover:text-blue-700">
+      <div className="flex items-center gap-2 text-xs py-1 text-brand-text hover:opacity-80">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"
           strokeWidth={2.5}
           stroke="currentColor"
-          className="w-3.5 h-3.5 text-blue-500 shrink-0"
+          className="w-3.5 h-3.5 text-brand-text shrink-0"
         >
           <path
             strokeLinecap="round"
@@ -222,8 +236,8 @@ export default function MapSearchInput({
     ...suggestions.map((item) => (
       <Combobox.Option value={item.mapbox_id} key={item.mapbox_id}>
         <div className="flex flex-col text-xs leading-tight py-0.5">
-          <span className="font-semibold text-gray-800">{item.name}</span>
-          <span className="text-gray-400 text-[10px] mt-0.5">{item.full_address}</span>
+          <span className="font-semibold text-ink">{item.name}</span>
+          <span className="text-ink-muted text-[10px] mt-0.5">{item.full_address}</span>
         </div>
       </Combobox.Option>
     ))
@@ -266,7 +280,7 @@ export default function MapSearchInput({
               viewBox="0 0 24 24"
               strokeWidth={2.2}
               stroke="currentColor"
-              className="w-4 h-4 text-gray-400"
+              className="w-4 h-4 text-ink-muted"
             >
               <path
                 strokeLinecap="round"
@@ -279,7 +293,7 @@ export default function MapSearchInput({
           rightSectionWidth={value ? 58 : 35}
           rightSection={
             <div className="flex items-center justify-end gap-1.5 pr-2 w-full">
-              {loading && <Loader size="xs" color="blue" />}
+              {loading && <Loader size="xs" color="highwayBlue" />}
               {value && (
                 <CloseButton
                   size="sm"
@@ -295,7 +309,7 @@ export default function MapSearchInput({
         />
       </Combobox.Target>
 
-      <Combobox.Dropdown className="shadow-lg rounded-md max-h-[220px] overflow-y-auto z-30">
+      <Combobox.Dropdown className="bg-surface border-edge text-ink shadow-lg rounded-md max-h-[220px] overflow-y-auto z-30">
         <Combobox.Options>{options}</Combobox.Options>
       </Combobox.Dropdown>
     </Combobox>

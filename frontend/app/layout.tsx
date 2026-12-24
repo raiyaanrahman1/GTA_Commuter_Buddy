@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import '@mantine/core/styles.css';
-import '@mantine/dates/styles.css';
-import { MantineProvider } from '@mantine/core';
+import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from "@mantine/core";
+import { Navbar } from "@/components/Navbar/Navbar";
+import { appTheme } from "./theme";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,8 +16,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GTA Commuter Buddy",
-  description: "A mapping app for commuters in the Greater Toronto Area",
+  title: "GTA CommuterBuddy",
+  description:
+    "Find the fastest mix of Highway 407 ETR and toll-free roads in the Greater Toronto Area that fits your exact trip budget.",
 };
 
 export default function RootLayout({
@@ -28,11 +29,19 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      {...mantineHtmlProps}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="w-screen h-screen flex flex-col">
-        <MantineProvider>
-          {children}
+      <head>
+        <meta name="color-scheme" content="dark light" />
+        <ColorSchemeScript defaultColorScheme="dark" />
+      </head>
+      <body className="min-h-dvh flex flex-col bg-app-backdrop text-ink">
+        <MantineProvider theme={appTheme} defaultColorScheme="dark">
+          <Navbar />
+          <div className="flex-1 flex flex-col">
+            {children}
+          </div>
         </MantineProvider>
       </body>
     </html>
