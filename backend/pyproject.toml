@@ -1,7 +1,15 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "gta-commuter-buddy"
 version = "0.1.0"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["routing_engine.src"]
+include = ["routing_engine", "routing_engine.src*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"*" = ["*.csv"]
