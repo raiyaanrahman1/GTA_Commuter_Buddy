@@ -30,7 +30,7 @@ export const HOW_IT_WORKS_STEPS: readonly HowItWorksStep[] = [
     stepNumber: 3,
     title: 'Get your best route',
     description:
-      'You get the fastest combination of 407 entrances, exits, and local roads that stays within your budget.',
+      'Among the computed routes, you get the fastest combination of 407 entrances, exits, and local roads that stays within your budget.',
   },
 ] as const;
 
