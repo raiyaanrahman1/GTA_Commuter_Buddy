@@ -1,6 +1,25 @@
 import type { Feature, LineString } from 'geojson';
 import type { LabelPosition } from '../types';
 
+export type RouteLabel = 'Non-Toll Route' | 'Hybrid Route' | 'Toll Route';
+
+export const getRouteLabel = (
+  routeType: string | undefined,
+  tollCostCents: number | undefined,
+  exactMaxTollCostCents: number
+): RouteLabel => {
+  const costCents = tollCostCents !== undefined ? Math.round(tollCostCents) : 0;
+  const maxCents = Math.round(exactMaxTollCostCents);
+
+  if (costCents <= 0) {
+    return 'Non-Toll Route';
+  }
+  if (routeType === 'best' && costCents < maxCents) {
+    return 'Hybrid Route';
+  }
+  return 'Toll Route';
+};
+
 // Helper to format duration to "hours + minutes" if 60 minutes or above
 export const formatDuration = (seconds: number): string => {
   const totalMins = Math.round(seconds / 60);

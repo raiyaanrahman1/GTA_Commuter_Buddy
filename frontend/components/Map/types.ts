@@ -22,6 +22,7 @@ export interface RouteState {
   routeData: FeatureCollection<Geometry> | null;
   routeMetadata: string | null;
   maxTollCost: number;
+  exactMaxTollCost: number;
   budget: number;
   depTimeOption: string;
   departureDttm: string;

@@ -8,6 +8,7 @@ interface FetchDeps {
   setRouteData: (data: FeatureCollection<Geometry> | null) => void;
   setRouteMetadata: (meta: string | null) => void;
   setMaxTollCost: (cost: number) => void;
+  setExactMaxTollCost: (costCents: number) => void;
   setBudget: (val: number) => void;
   startLoading: () => void;
   stopLoading: () => void;
@@ -19,6 +20,7 @@ export const useRouteFetch = ({
   setRouteData,
   setRouteMetadata,
   setMaxTollCost,
+  setExactMaxTollCost,
   setBudget,
   startLoading,
   stopLoading,
@@ -161,6 +163,7 @@ export const useRouteFetch = ({
       setRouteData({ ...filteredData, features: enrichedFeatures });
       setRouteMetadata(metadata);
       setMaxTollCost(roundedTollCost);
+      setExactMaxTollCost(toll_cost);
     } catch (error) {
       if (requestId !== requestIdRef.current || (error instanceof DOMException && error.name === 'AbortError')) {
         return;
@@ -170,12 +173,13 @@ export const useRouteFetch = ({
       setFetchError(message);
       setRouteData(null); // Clear stale map route visuals on error
       setRouteMetadata(null);
+      setExactMaxTollCost(0);
     } finally {
       if (abortControllerRef.current === controller) {
         abortControllerRef.current = null;
       }
     }
-  }, [setBudget, setRouteData, setRouteMetadata, setMaxTollCost, setFetchError]);
+  }, [setBudget, setRouteData, setRouteMetadata, setMaxTollCost, setExactMaxTollCost, setFetchError]);
 
   const queueFetchDirections = useCallback((
     start: [number, number],

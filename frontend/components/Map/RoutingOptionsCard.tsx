@@ -33,6 +33,7 @@ const RoutingOptionsCard = ({
     depTimeOption,
     budget,
     maxTollCost,
+    exactMaxTollCost,
     routeMetadata,
     routeData,
     selectedRouteIndex,
@@ -113,6 +114,7 @@ const RoutingOptionsCard = ({
         {/* Available Alternatives List */}
         <RouteSelectorList
           routeData={routeData}
+          exactMaxTollCost={exactMaxTollCost}
           selectedRouteIndex={selectedRouteIndex}
           setSelectedRouteIndex={setSelectedRouteIndex}
         />

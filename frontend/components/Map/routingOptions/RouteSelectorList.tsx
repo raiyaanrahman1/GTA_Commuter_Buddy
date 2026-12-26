@@ -1,17 +1,19 @@
 'use client';
 
-import { formatDuration } from '../utils/routeUtils';
+import { formatDuration, getRouteLabel } from '../utils/routeUtils';
 import type { FeatureCollection, Geometry } from 'geojson';
 
 
 interface RouteSelectorListProps {
   routeData: FeatureCollection<Geometry> | null;
+  exactMaxTollCost: number;
   selectedRouteIndex: number | null;
   setSelectedRouteIndex: (idx: number) => void;
 }
 
 export const RouteSelectorList = ({
   routeData,
+  exactMaxTollCost,
   selectedRouteIndex,
   setSelectedRouteIndex
 }: RouteSelectorListProps) => {
@@ -35,13 +37,7 @@ export const RouteSelectorList = ({
           ? (properties.distance_meters / 1000).toFixed(1) 
           : null;
 
-        // TODO: Determine label: "Recommended" for the best route, "Toll Route" if alternative has tolls, otherwise "Alternative Route"
-        let routeLabel = 'Alternative Route';
-        if (isBest) {
-          routeLabel = 'Recommended';
-        } else if (tollCost !== undefined && tollCost > 0) {
-          routeLabel = 'Toll Route';
-        }
+        const routeLabel = getRouteLabel(properties.route_type, tollCost, exactMaxTollCost);
 
         return (
           <div

@@ -5,8 +5,19 @@ A web mapping application for the Greater Toronto Area (GTA) that finds budget-c
 ## Language
 
 **Geo Route**:
-A physical or computed driving path between an origin and destination (including candidate paths and the recommended toll or non-toll path).
+A physical or computed driving path between an origin and destination (including candidate paths and the selected **Non-Toll Route**, **Hybrid Route**, or **Toll Route**).
 _Avoid_: Route (when ambiguous with an **API Endpoint**)
+
+**Non-Toll Route**:
+A **Geo Route** with zero toll cost.
+_Avoid_: Alternative Route
+
+**Toll Route**:
+A **Geo Route** that uses Highway 407 ETR at the full toll cost for the trip (or a non-best candidate route with tolls).
+
+**Hybrid Route**:
+The best **Geo Route** when its toll cost is greater than zero but strictly less than the trip's full toll cost, blending toll and non-toll segments under the **Commute Budget**.
+_Avoid_: Recommended (as a route type label)
 
 **API Endpoint**:
 A backend HTTP handler path (such as `POST /api/route`) that serves application requests.

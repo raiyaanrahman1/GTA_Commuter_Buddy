@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   getNextDemoDeparture,
+  getRouteLabel,
   parseDepartureDate,
   shouldCommitDepartureDraft
 } from './routeUtils.ts';
@@ -118,5 +119,27 @@ describe('shouldCommitDepartureDraft', () => {
     const d3 = new Date('2026-12-22T13:05:00.000Z');
     assert.equal(shouldCommitDepartureDraft(d1, d2), false);
     assert.equal(shouldCommitDepartureDraft(d1, d3), true);
+  });
+});
+
+describe('getRouteLabel', () => {
+  it('labels zero or missing toll cost as Non-Toll Route for both best and potential routes', () => {
+    assert.equal(getRouteLabel('best', 0, 1240), 'Non-Toll Route');
+    assert.equal(getRouteLabel('best', undefined, 1240), 'Non-Toll Route');
+    assert.equal(getRouteLabel('potential', 0, 1240), 'Non-Toll Route');
+    assert.equal(getRouteLabel('potential', undefined, 1240), 'Non-Toll Route');
+  });
+
+  it('labels the best route as Hybrid Route only when rounded cents are > 0 and < exact max toll cost', () => {
+    assert.equal(getRouteLabel('best', 600, 1240), 'Hybrid Route');
+    assert.equal(getRouteLabel('best', 1240, 1240), 'Toll Route');
+    assert.equal(getRouteLabel('best', 1240.4, 1240.1), 'Toll Route');
+    assert.equal(getRouteLabel('best', 0.4, 1240), 'Non-Toll Route');
+    assert.equal(getRouteLabel('best', 500, 0), 'Toll Route');
+  });
+
+  it('never labels a non-best route as Hybrid Route', () => {
+    assert.equal(getRouteLabel('potential', 600, 1240), 'Toll Route');
+    assert.equal(getRouteLabel('potential', 1240, 1240), 'Toll Route');
   });
 });

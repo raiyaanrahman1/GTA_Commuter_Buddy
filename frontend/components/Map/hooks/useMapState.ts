@@ -124,6 +124,7 @@ export const useMapState = (
   const [routeData, setRouteData] = useState<FeatureCollection<Geometry> | null>(null);
   const [routeMetadata, setRouteMetadata] = useState<string | null>(null);
   const [maxTollCost, setMaxTollCost] = useState(DEFAULT_MAX_TOLL_COST);
+  const [exactMaxTollCost, setExactMaxTollCost] = useState(0);
   const [budget, setBudget] = useState<number>(initialValues.budget);
   const [depTimeOption, setDepTimeOptionState] = useState<string>(initialValues.depTimeOption);
   const [departureDttm, setDepartureDttm] = useState<string>(() => {
@@ -175,6 +176,7 @@ export const useMapState = (
     setRouteData,
     setRouteMetadata,
     setMaxTollCost,
+    setExactMaxTollCost,
     setBudget,
     startLoading,
     stopLoading,
@@ -224,6 +226,7 @@ export const useMapState = (
       setRouteData(null);
       setRouteMetadata(null);
       setMaxTollCost(DEFAULT_MAX_TOLL_COST);
+      setExactMaxTollCost(0);
       setBudget(values.budget);
       setDepTimeOptionState(values.depTimeOption);
       setDepartureDttm(nextDepartureDttm);
@@ -395,6 +398,7 @@ export const useMapState = (
     routeData,
     routeMetadata,
     maxTollCost,
+    exactMaxTollCost,
     budget,
     depTimeOption,
     departureDttm,
